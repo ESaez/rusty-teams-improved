@@ -49,7 +49,7 @@ use crate::app_state::{AppEvent, AppState, QuickView, Selection, selection_for_o
 use crate::call::{CallMedia, CallWindows, ZoomStep};
 use crate::chat_filter::ChatFilterPill;
 use crate::notice::NoticeAction;
-use crate::notify::NotificationCenter;
+use crate::notify::{NotificationCenter, SideNotch};
 use crate::reopen_view::{self, LastView};
 use crate::settings::{SettingsDialog, SettingsDialogEvent};
 use crate::settings_section::SettingsSection;
@@ -218,6 +218,7 @@ struct KeptParts {
     activities: Vec<(Entity<AppState>, Entity<ActivityCenter>)>,
     notifications: Entity<NotificationCenter>,
     call_windows: Entity<CallWindows>,
+    _side_notch: Entity<SideNotch>,
 }
 
 impl Global for KeptParts {}
@@ -588,10 +589,12 @@ impl AppShell {
                 let notifications = cx
                     .new(|cx| NotificationCenter::new(state.clone(), activity.clone(), window, cx));
                 let call_windows = cx.new(|cx| CallWindows::new(state.clone(), window, cx));
+                let side_notch = cx.new(|cx| SideNotch::new(notifications.clone(), cx));
                 cx.set_global(KeptParts {
                     activities: vec![(state.clone(), activity.clone())],
                     notifications: notifications.clone(),
                     call_windows: call_windows.clone(),
+                    _side_notch: side_notch,
                 });
                 (notifications, call_windows)
             }

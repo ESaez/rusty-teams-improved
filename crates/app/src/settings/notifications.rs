@@ -38,6 +38,13 @@ const FLASH: Toggle = Toggle {
     field: |settings| &mut settings.flash,
 };
 
+const SIDE_NOTCH: Toggle = Toggle {
+    id: "settings-side-notch",
+    title_key: "settings.notifications.side_notch",
+    detail_key: Some("settings.notifications.side_notch_detail"),
+    field: |settings| &mut settings.side_notch,
+};
+
 const NOTIFICATION_SOUND: Toggle = Toggle {
     id: "settings-notification-sound",
     title_key: "settings.notifications.play_sounds",
@@ -84,6 +91,7 @@ pub fn render(center: &Entity<NotificationCenter>, app: &Entity<AppState>, cx: &
         toggle_element(center, toggle, on)
     };
     let flash = toggle(&FLASH);
+    let side_notch = toggle(&SIDE_NOTCH);
     let notification_sound = toggle(&NOTIFICATION_SOUND);
     let urgent_sound = toggle(&URGENT_SOUND);
     let call_sounds: Vec<Stateful<Div>> = CALL_SOUNDS.iter().map(&mut toggle).collect();
@@ -94,6 +102,7 @@ pub fn render(center: &Entity<NotificationCenter>, app: &Entity<AppState>, cx: &
         .child(caption(tr("settings.caption.appearance_and_sound")))
         .child(preview_toggle(app, account.show_preview))
         .child(flash)
+        .child(side_notch)
         .child(control_row(
             tr("settings.notifications.position"),
             tr("settings.notifications.position_detail"),

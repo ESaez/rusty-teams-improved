@@ -221,6 +221,8 @@ settings:
     schedule_error: "No se pudo guardar la pausa semanal."
     flash_taskbar: Hacer parpadear la barra de tareas al recibir notificaciones
     flash_taskbar_detail: Con mensajes nuevos, hasta que abras la ventana
+    side_notch: "Mostrar chats nuevos en el borde de la pantalla"
+    side_notch_detail: "Las personas que te enviaron mensajes nuevos, en el borde derecho de la pantalla. Haz clic en una para responder."
     play_sounds: Reproducir sonidos con las notificaciones
     urgent_sounds: Reproducir sonidos con notificaciones urgentes y de contactos prioritarios
     call_sounds: Reproducir sonidos con llamadas entrantes, solicitudes para unirse y avisos de inicio de reunión
@@ -339,6 +341,7 @@ tray:
   notifications: Notificaciones
   mute_sound: Silenciar el sonido
 notify:
+  side_notch_title: "Mensajes de chat nuevos"
   mark_read: Marcar como leído
   reply: Responder
   decline: Rechazar

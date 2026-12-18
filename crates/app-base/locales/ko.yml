@@ -273,6 +273,8 @@ settings:
     schedule_error: "매주 알림 일시 중지를 저장하지 못했습니다."
     flash_taskbar: "알림을 받을 때 작업 표시줄이 깜박입니다."
     flash_taskbar_detail: "새 메시지가 오면 창을 열 때까지 깜박입니다"
+    side_notch: "화면 가장자리에 새 채팅 표시"
+    side_notch_detail: "새 메시지를 보낸 사람이 화면 오른쪽 가장자리에 표시됩니다. 클릭하면 답장할 수 있습니다."
     play_sounds: "알림으로 소리 재생"
     urgent_sounds: "긴급 및 우선 순위 연락처 알림으로 소리 재생"
     call_sounds: "수신 전화, 참가 요청, 모임 시작 알림 시 소리 재생"
@@ -493,6 +495,7 @@ tray:
   notifications: "알림"
   mute_sound: "소리 끄기"
 notify:
+  side_notch_title: "새 채팅 메시지"
   mark_read: "읽음으로 표시"
   reply: "회신"
   decline: "거절"

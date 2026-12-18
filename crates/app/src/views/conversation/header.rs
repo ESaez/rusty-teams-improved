@@ -276,7 +276,8 @@ impl ConversationView {
         if let Some(note) = channel_note {
             subline = note;
         }
-        let call_controls = if self.pinned && !self.popped_out {
+        // The notch popover is too narrow for the call buttons and the title; it keeps the title.
+        let call_controls = if (self.pinned && !self.popped_out) || self.closable {
             Vec::new()
         } else {
             header_call_controls(&self.app, app, &current.selection, self.header_overflows())
@@ -368,6 +369,7 @@ impl ConversationView {
             .children(self.channel_more_button(cx))
             .children(self.chat_more_button(overflow, cx))
             .children(self.pop_in_button(current))
+            .children(self.close_button())
     }
     pub(super) fn pop_in_button(&self, current: &Current) -> Option<AnyElement> {
         let Selection::Chat(chat_id) = &current.selection else {
@@ -387,6 +389,24 @@ impl ConversationView {
                 .on_click(move |_, window, cx| {
                     chat_pop_out::return_to_main_window(&app, &chat_id, window, cx)
                 })
+                .into_any_element(),
+        )
+    }
+}
+
+impl ConversationView {
+    fn close_button(&self) -> Option<AnyElement> {
+        if !self.closable {
+            return None;
+        }
+        Some(
+            Button::new("chat-popover-close")
+                .icon(IconName::Close)
+                .ghost()
+                .size(px(POP_IN_BUTTON_SIZE))
+                .rounded(px(8.))
+                .tooltip(tr("common.close"))
+                .on_click(|_, window, _| window.remove_window())
                 .into_any_element(),
         )
     }

@@ -273,6 +273,8 @@ settings:
     schedule_error: "Nie udało się zapisać cotygodniowej przerwy."
     flash_taskbar: Migaj paskiem zadań po otrzymaniu powiadomień
     flash_taskbar_detail: "Przy nowych wiadomościach, dopóki nie otworzysz okna"
+    side_notch: "Pokazuj nowe czaty przy krawędzi ekranu"
+    side_notch_detail: "Osoby, które wysłały Ci nowe wiadomości, przy prawej krawędzi ekranu. Kliknij jedną, aby odpowiedzieć."
     play_sounds: Odtwarzaj dźwięki z powiadomieniami
     urgent_sounds: Odtwarzaj dźwięki z pilnymi powiadomieniami i powiadomieniami od kontaktów priorytetowych
     call_sounds: "Odtwarzaj dźwięki przy połączeniach przychodzących, prośbach o dołączenie i powiadomieniach o rozpoczęciu spotkania"
@@ -493,6 +495,7 @@ tray:
   notifications: Powiadomienia
   mute_sound: Wycisz dźwięk
 notify:
+  side_notch_title: "Nowe wiadomości na czacie"
   mark_read: Oznacz jako przeczytane
   reply: Odpowiedz
   decline: Odrzuć

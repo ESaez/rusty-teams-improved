@@ -273,6 +273,8 @@ settings:
     schedule_error: "Týždennú pauzu sa nepodarilo uložiť."
     flash_taskbar: Pri prijatí upozornenia zabliká ikona na paneli úloh
     flash_taskbar_detail: "Pri nových správach, kým neotvoríte okno"
+    side_notch: "Zobraziť nové chaty na okraji obrazovky"
+    side_notch_detail: "Ľudia, ktorí vám poslali nové správy, na pravom okraji obrazovky. Kliknutím na niekoho odpoviete."
     play_sounds: Prehrávať zvuky pri upozorneniach
     urgent_sounds: Prehrávať zvuky pri naliehavých upozorneniach a upozorneniach od prioritných kontaktov
     call_sounds: "Prehrávať zvuky pri prichádzajúcich hovoroch, žiadostiach o pripojenie a začiatku schôdzok"
@@ -493,6 +495,7 @@ tray:
   notifications: Upozornenia
   mute_sound: Stíšiť zvuk
 notify:
+  side_notch_title: "Nové správy v chate"
   mark_read: Označiť ako prečítané
   reply: Odpovedať
   decline: Odmietnuť

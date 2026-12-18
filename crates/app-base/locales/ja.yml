@@ -256,6 +256,8 @@ settings:
   notifications:
     flash_taskbar: 通知を受け取ったときにタスク バーを点滅させる
     flash_taskbar_detail: "新しいメッセージがあると、ウィンドウを開くまで点滅します"
+    side_notch: "画面の端に新しいチャットを表示"
+    side_notch_detail: "新しいメッセージを送った人が画面の右端に表示されます。クリックすると返信できます。"
     play_sounds: 通知時にサウンドを再生する
     urgent_sounds: 緊急および優先連絡先の通知でサウンドを再生する
     call_sounds: "着信、参加リクエスト、会議開始の通知でサウンドを再生する"
@@ -474,6 +476,7 @@ tray:
   notifications: 通知
   mute_sound: サウンドをミュート
 notify:
+  side_notch_title: "新しいチャット メッセージ"
   mark_read: 既読にする
   reply: 返信
   decline: 拒否

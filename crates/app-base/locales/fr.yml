@@ -273,6 +273,8 @@ settings:
     schedule_error: "Impossible d’enregistrer la pause hebdomadaire."
     flash_taskbar: Faire clignoter la barre des tâches à la réception de notifications
     flash_taskbar_detail: "Pour les nouveaux messages, jusqu'à ce que vous ouvriez la fenêtre"
+    side_notch: "Afficher les nouvelles conversations au bord de l'écran"
+    side_notch_detail: "Les personnes qui vous ont envoyé de nouveaux messages, sur le bord droit de l'écran. Cliquez sur l'une d'elles pour répondre."
     play_sounds: Lire des sons avec les notifications
     urgent_sounds: Lire des sons pour les notifications urgentes et les contacts prioritaires
     call_sounds: Lire des sons pour les appels entrants, les demandes de participation et les notifications de début de réunion
@@ -493,6 +495,7 @@ tray:
   notifications: Notifications
   mute_sound: Couper le son
 notify:
+  side_notch_title: "Nouveaux messages de conversation"
   mark_read: Marquer comme lu
   reply: Répondre
   decline: Refuser

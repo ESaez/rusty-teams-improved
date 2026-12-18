@@ -273,6 +273,8 @@ settings:
     schedule_error: "Haftalık duraklatma kaydedilemedi."
     flash_taskbar: Bildirim geldiğinde görev çubuğunu yanıp söndür
     flash_taskbar_detail: Yeni iletilerde, pencereyi açana kadar
+    side_notch: "Yeni sohbetleri ekranın kenarında göster"
+    side_notch_detail: "Size yeni ileti gönderen kişiler ekranın sağ kenarında görünür. Yanıtlamak için birine tıklayın."
     play_sounds: Bildirimlerle birlikte ses çal
     urgent_sounds: Acil ve öncelikli kişi bildirimleriyle birlikte ses çal
     call_sounds: Gelen aramalar, katılma istekleri ve toplantı başlangıcı bildirimleriyle birlikte ses çal
@@ -493,6 +495,7 @@ tray:
   notifications: Bildirimler
   mute_sound: Sesi kapat
 notify:
+  side_notch_title: "Yeni sohbet iletileri"
   mark_read: Okundu olarak işaretle
   reply: Yanıtla
   decline: Reddet

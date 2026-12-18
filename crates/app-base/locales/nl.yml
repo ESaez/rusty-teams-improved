@@ -221,6 +221,8 @@ settings:
     schedule_error: "Kan de wekelijkse pauze niet opslaan."
     flash_taskbar: Taakbalk laten knipperen bij meldingen
     flash_taskbar_detail: Bij nieuwe berichten, tot je het venster opent
+    side_notch: "Nieuwe chats aan de schermrand tonen"
+    side_notch_detail: "Mensen die je nieuwe berichten stuurden, aan de rechterrand van het scherm. Klik op iemand om te antwoorden."
     play_sounds: Geluiden afspelen bij meldingen
     urgent_sounds: Geluiden afspelen bij urgente meldingen en prioriteitscontacten
     call_sounds: Geluiden afspelen bij inkomende gesprekken, verzoeken om deel te nemen en meldingen dat een vergadering begint
@@ -339,6 +341,7 @@ tray:
   notifications: Meldingen
   mute_sound: Geluid dempen
 notify:
+  side_notch_title: "Nieuwe chatberichten"
   mark_read: Markeren als gelezen
   reply: Beantwoorden
   decline: Weigeren

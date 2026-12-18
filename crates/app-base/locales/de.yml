@@ -273,6 +273,8 @@ settings:
     schedule_error: "Die wöchentliche Pause konnte nicht gespeichert werden."
     flash_taskbar: Taskleiste bei Benachrichtigungen blinken lassen
     flash_taskbar_detail: "Bei neuen Nachrichten, bis Sie das Fenster öffnen"
+    side_notch: "Neue Chats am Bildschirmrand anzeigen"
+    side_notch_detail: "Personen mit neuen Nachrichten am rechten Bildschirmrand. Klicken Sie auf eine, um zu antworten."
     play_sounds: Töne bei Benachrichtigungen abspielen
     urgent_sounds: Töne bei dringenden und Prioritätskontakt-Benachrichtigungen
     call_sounds: "Töne bei eingehenden Anrufen, Beitrittsanfragen und Besprechungsstarts"
@@ -493,6 +495,7 @@ tray:
   notifications: Benachrichtigungen
   mute_sound: Ton stumm schalten
 notify:
+  side_notch_title: "Neue Chatnachrichten"
   mark_read: Als gelesen markieren
   reply: Antworten
   decline: Ablehnen

@@ -4,6 +4,7 @@ pub mod layout;
 pub mod pause;
 pub mod rules;
 pub mod settings;
+pub mod side_notch;
 pub mod stack;
 pub mod taskbar;
 pub mod text;

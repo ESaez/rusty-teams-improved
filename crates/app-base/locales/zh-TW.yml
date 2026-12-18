@@ -273,6 +273,8 @@ settings:
     schedule_error: "無法儲存每週暫停排程。"
     flash_taskbar: 收到通知時閃爍工作列
     flash_taskbar_detail: "收到新訊息時持續提醒，直到開啟視窗"
+    side_notch: "在螢幕邊緣顯示新聊天"
+    side_notch_detail: "傳送新訊息給你的人會顯示在螢幕右側邊緣。按一下即可回覆。"
     play_sounds: 收到通知時播放音效
     urgent_sounds: 收到緊急與優先聯絡人通知時播放音效
     call_sounds: "收到來電、加入要求及會議開始通知時播放音效"
@@ -493,6 +495,7 @@ tray:
   notifications: 通知
   mute_sound: 關閉通知音效
 notify:
+  side_notch_title: "新的聊天訊息"
   mark_read: 標示為已讀
   reply: 回覆
   decline: 拒絕

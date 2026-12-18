@@ -57,6 +57,7 @@ fn serialize(settings: &Settings) -> String {
             "mute_in_calls".to_owned(),
             settings.mute_in_calls.to_string(),
         ),
+        ("side_notch".to_owned(), settings.side_notch.to_string()),
     ]
     .into_iter()
     .chain(ringtones)
@@ -85,6 +86,7 @@ fn parse(text: &str) -> Settings {
             "show_in_tray" => settings.show_in_tray = flag,
             "close_to_tray" => settings.close_to_tray = flag,
             "mute_in_calls" => settings.mute_in_calls = flag,
+            "side_notch" => settings.side_notch = flag,
             _ => set_ringtone(&mut sounds.ringtones, key, value),
         }
     }
@@ -120,6 +122,7 @@ mod tests {
             show_in_tray: false,
             close_to_tray: false,
             mute_in_calls: true,
+            side_notch: true,
             sounds: SoundSettings {
                 notification_sound: false,
                 notification_sound_type: AlertSound::Ping,

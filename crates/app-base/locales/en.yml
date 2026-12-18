@@ -273,6 +273,8 @@ settings:
     schedule_error: "Could not save the weekly pause."
     flash_taskbar: Flash taskbar when notifications are received
     flash_taskbar_detail: "On new messages, until you open the window"
+    side_notch: "Show new chats at the screen edge"
+    side_notch_detail: "People who sent you new messages, on the right edge of the screen. Click one to reply."
     play_sounds: Play sounds with notifications
     urgent_sounds: Play sounds with urgent and priority contact notifications
     call_sounds: "Play sounds with incoming calls, requests to join, and meeting start notifications"
@@ -493,6 +495,7 @@ tray:
   notifications: Notifications
   mute_sound: Mute sound
 notify:
+  side_notch_title: "New chat messages"
   mark_read: Mark as read
   reply: Reply
   decline: Decline
