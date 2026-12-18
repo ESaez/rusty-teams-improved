@@ -533,6 +533,9 @@ pub struct NotchView {
 impl NotchView {
     fn new(notch: Entity<SideNotch>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         window.set_window_title(&tr("notify.side_notch_title"));
+        // The window is wider than the notch's shape: its shadow would outline the ears.
+        #[cfg(target_os = "macos")]
+        platform::remove_window_shadow(window);
         let observation = cx.observe(&notch, |_, _, cx| cx.notify());
         NotchView {
             notch,
