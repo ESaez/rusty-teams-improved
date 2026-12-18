@@ -233,6 +233,8 @@ settings:
     show_in_tray_detail: macOS menü çubuğunda veya sistem tepsisinde. Kapalıyken pencereyi kapatmak uygulamadan çıkar
     close_to_tray: Kapatınca uygulamayı çalışır durumda tut
     close_to_tray_detail: Başlık çubuğundaki X pencereyi tepsiye gizler
+    side_notch: "Yeni sohbetleri ekranın kenarında göster"
+    side_notch_detail: "Size yeni ileti gönderen kişiler ekranın sağ kenarında görünür. Yanıtlamak için birine tıklayın."
     confirm_quit_in_call: Arama sırasında çıkmadan önce sor
     confirm_quit_in_call_detail: Çık veya pencereyi kapatma devam eden bir aramayı sonlandırmadan önce sorar
     confirm_quit_in_call_detail_macos: ⌘Q, menü çubuğundaki Çık veya pencereyi kapatma devam eden bir aramayı sonlandırmadan önce sorar
@@ -273,8 +275,6 @@ settings:
     schedule_error: "Haftalık duraklatma kaydedilemedi."
     flash_taskbar: Bildirim geldiğinde görev çubuğunu yanıp söndür
     flash_taskbar_detail: Yeni iletilerde, pencereyi açana kadar
-    side_notch: "Yeni sohbetleri ekranın kenarında göster"
-    side_notch_detail: "Size yeni ileti gönderen kişiler ekranın sağ kenarında görünür. Yanıtlamak için birine tıklayın."
     play_sounds: Bildirimlerle birlikte ses çal
     urgent_sounds: Acil ve öncelikli kişi bildirimleriyle birlikte ses çal
     call_sounds: Gelen aramalar, katılma istekleri ve toplantı başlangıcı bildirimleriyle birlikte ses çal

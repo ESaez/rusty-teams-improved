@@ -190,6 +190,8 @@ settings:
     show_in_tray_detail: In de menubalk van macOS of in het systeemvak. Zonder pictogram sluit je de app als je het venster sluit
     close_to_tray: Bij sluiten de toepassing actief houden
     close_to_tray_detail: De X in de titelbalk verbergt het venster in het systeemvak
+    side_notch: "Nieuwe chats aan de schermrand tonen"
+    side_notch_detail: "Mensen die je nieuwe berichten stuurden, aan de rechterrand van het scherm. Klik op iemand om te antwoorden."
     confirm_quit_in_call: Vragen voordat je afsluit tijdens een gesprek
     confirm_quit_in_call_detail: Vraagt voordat Afsluiten of het sluiten van het venster een lopend gesprek beëindigt
     confirm_quit_in_call_detail_macos: Vraagt voordat ⌘Q, Stop in de menubalk of het sluiten van het venster een lopend gesprek beëindigt
@@ -221,8 +223,6 @@ settings:
     schedule_error: "Kan de wekelijkse pauze niet opslaan."
     flash_taskbar: Taakbalk laten knipperen bij meldingen
     flash_taskbar_detail: Bij nieuwe berichten, tot je het venster opent
-    side_notch: "Nieuwe chats aan de schermrand tonen"
-    side_notch_detail: "Mensen die je nieuwe berichten stuurden, aan de rechterrand van het scherm. Klik op iemand om te antwoorden."
     play_sounds: Geluiden afspelen bij meldingen
     urgent_sounds: Geluiden afspelen bij urgente meldingen en prioriteitscontacten
     call_sounds: Geluiden afspelen bij inkomende gesprekken, verzoeken om deel te nemen en meldingen dat een vergadering begint

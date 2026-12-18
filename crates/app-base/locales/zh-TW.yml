@@ -233,6 +233,8 @@ settings:
     show_in_tray_detail: "位於 macOS 選單列或系統匣。關閉此選項時，關閉視窗會結束應用程式"
     close_to_tray: "關閉時讓應用程式繼續執行"
     close_to_tray_detail: 標題列的 X 會將視窗隱藏到系統匣
+    side_notch: "在螢幕邊緣顯示新聊天"
+    side_notch_detail: "傳送新訊息給你的人會顯示在螢幕右側邊緣。按一下即可回覆。"
     confirm_quit_in_call: 通話期間結束前先詢問
     confirm_quit_in_call_detail: 當「結束」或關閉視窗將會掛斷進行中的通話時先確認
     confirm_quit_in_call_detail_macos: "當按下 ⌘Q、選單列的「結束」或關閉視窗將會掛斷進行中的通話時先確認"
@@ -273,8 +275,6 @@ settings:
     schedule_error: "無法儲存每週暫停排程。"
     flash_taskbar: 收到通知時閃爍工作列
     flash_taskbar_detail: "收到新訊息時持續提醒，直到開啟視窗"
-    side_notch: "在螢幕邊緣顯示新聊天"
-    side_notch_detail: "傳送新訊息給你的人會顯示在螢幕右側邊緣。按一下即可回覆。"
     play_sounds: 收到通知時播放音效
     urgent_sounds: 收到緊急與優先聯絡人通知時播放音效
     call_sounds: "收到來電、加入要求及會議開始通知時播放音效"

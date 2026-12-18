@@ -86,6 +86,16 @@ pub fn render(center: &Entity<NotificationCenter>, app: &Entity<AppState>, cx: &
                 |settings| settings.close_to_tray = !settings.close_to_tray,
             ))
         })
+        .child(settings_toggle(
+            center,
+            (
+                "settings-side-notch",
+                tr("settings.general.side_notch"),
+                tr("settings.general.side_notch_detail"),
+            ),
+            settings.side_notch,
+            |settings| settings.side_notch = !settings.side_notch,
+        ))
         .child(confirm_quit_row(app, cx))
         .child(ask_where_row(app, cx))
         .children(external_browser_rows(app, cx))

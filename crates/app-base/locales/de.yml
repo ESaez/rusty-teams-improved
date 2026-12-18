@@ -233,6 +233,8 @@ settings:
     show_in_tray_detail: In der macOS-Menüleiste oder im Infobereich der Taskleiste. Ohne Symbol beendet das Schliessen des Fensters die App
     close_to_tray: Beim Schliessen Anwendung weiterlaufen lassen
     close_to_tray_detail: Das X in der Titelleiste blendet das Fenster ins Infobereich-Symbol aus
+    side_notch: "Neue Chats am Bildschirmrand anzeigen"
+    side_notch_detail: "Personen mit neuen Nachrichten am rechten Bildschirmrand. Klicken Sie auf eine, um zu antworten."
     confirm_quit_in_call: Vor dem Beenden im Anruf fragen
     confirm_quit_in_call_detail: "Fragt nach, bevor «Beenden» oder das Schliessen des Fensters einen laufenden Anruf beendet"
     confirm_quit_in_call_detail_macos: "Fragt nach, bevor ⌘Q, «Beenden» in der Menüleiste oder das Schliessen des Fensters einen laufenden Anruf beendet"
@@ -273,8 +275,6 @@ settings:
     schedule_error: "Die wöchentliche Pause konnte nicht gespeichert werden."
     flash_taskbar: Taskleiste bei Benachrichtigungen blinken lassen
     flash_taskbar_detail: "Bei neuen Nachrichten, bis Sie das Fenster öffnen"
-    side_notch: "Neue Chats am Bildschirmrand anzeigen"
-    side_notch_detail: "Personen mit neuen Nachrichten am rechten Bildschirmrand. Klicken Sie auf eine, um zu antworten."
     play_sounds: Töne bei Benachrichtigungen abspielen
     urgent_sounds: Töne bei dringenden und Prioritätskontakt-Benachrichtigungen
     call_sounds: "Töne bei eingehenden Anrufen, Beitrittsanfragen und Besprechungsstarts"

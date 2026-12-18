@@ -190,6 +190,8 @@ settings:
     show_in_tray_detail: En la barra de menús de macOS o en la bandeja del sistema. Sin el icono, cerrar la ventana sale de la aplicación
     close_to_tray: Al cerrar, mantener la aplicación en ejecución
     close_to_tray_detail: La X de la barra de título oculta la ventana en la bandeja
+    side_notch: "Mostrar chats nuevos en el borde de la pantalla"
+    side_notch_detail: "Las personas que te enviaron mensajes nuevos, en el borde derecho de la pantalla. Haz clic en una para responder."
     confirm_quit_in_call: Preguntar antes de salir durante una llamada
     confirm_quit_in_call_detail: Pregunta antes de que Salir o cerrar la ventana termine una llamada en curso
     confirm_quit_in_call_detail_macos: Pregunta antes de que ⌘Q, Salir en la barra de menús o cerrar la ventana termine una llamada en curso
@@ -221,8 +223,6 @@ settings:
     schedule_error: "No se pudo guardar la pausa semanal."
     flash_taskbar: Hacer parpadear la barra de tareas al recibir notificaciones
     flash_taskbar_detail: Con mensajes nuevos, hasta que abras la ventana
-    side_notch: "Mostrar chats nuevos en el borde de la pantalla"
-    side_notch_detail: "Las personas que te enviaron mensajes nuevos, en el borde derecho de la pantalla. Haz clic en una para responder."
     play_sounds: Reproducir sonidos con las notificaciones
     urgent_sounds: Reproducir sonidos con notificaciones urgentes y de contactos prioritarios
     call_sounds: Reproducir sonidos con llamadas entrantes, solicitudes para unirse y avisos de inicio de reunión

@@ -232,6 +232,8 @@ settings:
     show_in_tray_detail: "macOS のメニュー バーまたはシステム トレイに表示します。オフにすると、ウィンドウを閉じたときにアプリが終了します"
     close_to_tray: "閉じてもアプリケーションを実行し続ける"
     close_to_tray_detail: タイトル バーの X でウィンドウをトレイに隠します
+    side_notch: "画面の端に新しいチャットを表示"
+    side_notch_detail: "新しいメッセージを送った人が画面の右端に表示されます。クリックすると返信できます。"
     confirm_quit_in_call: 通話中に終了する前に確認する
     confirm_quit_in_call_detail: 終了やウィンドウを閉じる操作で進行中の通話が終わる前に確認します
     confirm_quit_in_call_detail_macos: "⌘Q、メニュー バーの終了、またはウィンドウを閉じる操作で進行中の通話が終わる前に確認します"
@@ -256,8 +258,6 @@ settings:
   notifications:
     flash_taskbar: 通知を受け取ったときにタスク バーを点滅させる
     flash_taskbar_detail: "新しいメッセージがあると、ウィンドウを開くまで点滅します"
-    side_notch: "画面の端に新しいチャットを表示"
-    side_notch_detail: "新しいメッセージを送った人が画面の右端に表示されます。クリックすると返信できます。"
     play_sounds: 通知時にサウンドを再生する
     urgent_sounds: 緊急および優先連絡先の通知でサウンドを再生する
     call_sounds: "着信、参加リクエスト、会議開始の通知でサウンドを再生する"

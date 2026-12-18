@@ -233,6 +233,8 @@ settings:
     show_in_tray_detail: "V paneli s ponukami macOS alebo v systémovej oblasti. Bez tejto možnosti zatvorenie okna ukončí aplikáciu."
     close_to_tray: "Pri zatvorení ponechať aplikáciu spustenú"
     close_to_tray_detail: Tlačidlo X v záhlaví skryje okno do systémovej oblasti
+    side_notch: "Zobraziť nové chaty na okraji obrazovky"
+    side_notch_detail: "Ľudia, ktorí vám poslali nové správy, na pravom okraji obrazovky. Kliknutím na niekoho odpoviete."
     confirm_quit_in_call: Pred ukončením počas hovoru sa opýtať
     confirm_quit_in_call_detail: Pred ukončením aplikácie alebo zatvorením okna, ktoré ukončí prebiehajúci hovor, sa zobrazí otázka.
     confirm_quit_in_call_detail_macos: "Pred stlačením ⌘Q, výberom položky Ukončiť v paneli s ponukami alebo zatvorením okna, ktoré ukončí prebiehajúci hovor, sa zobrazí otázka."
@@ -273,8 +275,6 @@ settings:
     schedule_error: "Týždennú pauzu sa nepodarilo uložiť."
     flash_taskbar: Pri prijatí upozornenia zabliká ikona na paneli úloh
     flash_taskbar_detail: "Pri nových správach, kým neotvoríte okno"
-    side_notch: "Zobraziť nové chaty na okraji obrazovky"
-    side_notch_detail: "Ľudia, ktorí vám poslali nové správy, na pravom okraji obrazovky. Kliknutím na niekoho odpoviete."
     play_sounds: Prehrávať zvuky pri upozorneniach
     urgent_sounds: Prehrávať zvuky pri naliehavých upozorneniach a upozorneniach od prioritných kontaktov
     call_sounds: "Prehrávať zvuky pri prichádzajúcich hovoroch, žiadostiach o pripojenie a začiatku schôdzok"

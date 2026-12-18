@@ -8,7 +8,7 @@ superseded-by:
 
 ## Context
 
-Teams has no strip of unread chats at the screen edge. The side notch (Settings > Notifications, "Show new chats at the screen edge") shows the faces of the newest chats with new messages on the right edge of the screen, with their unread count, and a click on a face opens that chat in a small popover to answer. It is an own feature under `GUARDRAILS.md`: it changes nothing in the account and nobody else can tell.
+Teams has no strip of unread chats at the screen edge. The side notch (Settings > General, "Show new chats at the screen edge") shows the faces of the newest chats with new messages on the right edge of the screen, with their unread count, and a click on a face opens that chat in a small popover to answer. It is an own feature under `GUARDRAILS.md`: it changes nothing in the account and nobody else can tell.
 
 Options for where it lives:
 
