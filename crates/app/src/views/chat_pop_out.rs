@@ -130,23 +130,39 @@ pub fn pop_out_chat(app: &Entity<AppState>, chat_id: &str, cx: &mut App) {
     });
 }
 
+/// Brings the chat's pop-out window to the front, if it has one.
+pub fn activate_pop_out(chat_id: &str, cx: &mut App) -> bool {
+    let Some(handle) = cx
+        .try_global::<ChatPopOuts>()
+        .and_then(|pop_outs| pop_outs.windows.get(chat_id).copied())
+    else {
+        return false;
+    };
+    handle
+        .update(cx, |_, window, _| window.activate_window())
+        .is_ok()
+}
+
 pub fn return_to_main_window(
     app: &Entity<AppState>,
     chat_id: &str,
     window: &mut Window,
     cx: &mut App,
 ) {
-    forget(chat_id, cx);
+    // The side notch's chat popover is not the chat's pop-out: a pop-out of the same chat stays known.
+    let this_window = window.window_handle().window_id();
+    let is_pop_out = cx.try_global::<ChatPopOuts>().is_some_and(|pop_outs| {
+        pop_outs
+            .windows
+            .get(chat_id)
+            .is_some_and(|handle| handle.window_id() == this_window)
+    });
+    if is_pop_out {
+        forget(chat_id, cx);
+    }
     let selection = Selection::Chat(chat_id.to_owned());
     app.update(cx, |state, cx| state.select(selection, cx));
-    let main_window = cx
-        .windows()
-        .into_iter()
-        .find(|handle| handle.downcast::<crate::loaded_orgs::MainRoot>().is_some());
-    if let Some(main_window) = main_window {
-        main_window
-            .update(cx, |_, window, _| window.activate_window())
-            .ok();
-    }
+    // Opens the main window again when it was closed into the tray.
+    crate::main_window::show(cx);
     window.remove_window();
 }

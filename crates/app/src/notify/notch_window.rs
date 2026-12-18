@@ -2,10 +2,9 @@
 //! screen edge with a face per chat with new messages, and the chat popover a click on a
 //! face opens next to it.
 
-use std::cell::RefCell;
-use std::rc::Rc;
 #[cfg(target_os = "linux")]
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::Ordering;
+use std::time::Duration;
 
 use app_ui_kit::layout::ISLAND_GAP;
 use app_ui_kit::widgets::Unread;
@@ -13,6 +12,8 @@ use gpui_kit::component::v_flex;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
+#[cfg(target_os = "linux")]
+use super::center::LAYER_SHELL_REFUSED;
 use super::center::NotificationCenter;
 use super::layout::Slot;
 use super::platform::{self, WorkArea};
@@ -25,6 +26,7 @@ use crate::app_state::{AppEvent, AppState, Selection};
 use crate::i18n::tr;
 use crate::theme;
 use crate::views::avatar::spec_avatar;
+use crate::views::chat_pop_out::activate_pop_out;
 use crate::views::conversation::{ConversationView, hosted_conversation};
 use crate::views::image_viewer_host::ImageViewerHost;
 use crate::views::widgets::{Corner, corner_badge, count_badge, dot};
@@ -36,10 +38,9 @@ const POPOVER_RADIUS: f32 = 12.;
 const BADGE_OVERHANG: f32 = 1.;
 /// Width of `border_2`, the ring round the face whose chat is open.
 const SELECTED_RING: f32 = 2.;
-
-/// Set once the compositor refused a layer-shell surface (GNOME has no layer shell).
-#[cfg(target_os = "linux")]
-static LAYER_SHELL_REFUSED: AtomicBool = AtomicBool::new(false);
+/// How often the notch checks what no event reports: a scheduled pause, the screen, a call
+/// in another org.
+const RECHECK: Duration = Duration::from_secs(30);
 
 struct NotchWindow {
     handle: AnyWindowHandle,
@@ -58,6 +59,8 @@ pub struct SideNotch {
     center: Entity<NotificationCenter>,
     app: Entity<AppState>,
     enabled: bool,
+    /// Do not disturb, paused notifications or a shared screen.
+    quiet: bool,
     toast_corner: ToastCorner,
     entries: Vec<NotchEntry>,
     window: Option<NotchWindow>,
@@ -86,6 +89,7 @@ impl SideNotch {
             if settings.side_notch != this.enabled
                 || settings.corner != this.toast_corner
                 || *center.app() != this.app
+                || (this.enabled && center.side_notch_quiet(cx) != this.quiet)
             {
                 this.sync(cx);
             }
@@ -95,10 +99,25 @@ impl SideNotch {
         cx.defer(move |cx| {
             notch.update(cx, |this, cx| this.sync(cx)).ok();
         });
+        cx.spawn(async move |this, cx| {
+            loop {
+                cx.background_executor().timer(RECHECK).await;
+                let synced = this.update(cx, |this, cx| {
+                    if this.enabled {
+                        this.sync(cx);
+                    }
+                });
+                if synced.is_err() {
+                    break;
+                }
+            }
+        })
+        .detach();
         SideNotch {
             center,
             app,
             enabled: false,
+            quiet: false,
             toast_corner: ToastCorner::default(),
             entries: Vec::new(),
             window: None,
@@ -112,7 +131,12 @@ impl SideNotch {
 
     fn watch(app: &Entity<AppState>, cx: &mut Context<Self>) -> Subscription {
         cx.subscribe(app, |this, _, event: &AppEvent, cx| match event {
-            AppEvent::Sidebar | AppEvent::Directory => this.sync(cx),
+            // Unread chats and names; presence, a pause and a shared screen for `quiet`.
+            AppEvent::Sidebar
+            | AppEvent::Directory
+            | AppEvent::Status
+            | AppEvent::Refresh
+            | AppEvent::Call => this.sync(cx),
             AppEvent::Images(_) => cx.notify(),
             _ => {}
         })
@@ -129,10 +153,16 @@ impl SideNotch {
     }
 
     fn sync(&mut self, cx: &mut Context<Self>) {
-        let (enabled, toast_corner, app) = {
+        let (enabled, quiet, toast_corner, app) = {
             let center = self.center.read(cx);
             let settings = center.settings();
-            (settings.side_notch, settings.corner, center.app().clone())
+            let quiet = settings.side_notch && center.side_notch_quiet(cx);
+            (
+                settings.side_notch,
+                quiet,
+                settings.corner,
+                center.app().clone(),
+            )
         };
         if app != self.app {
             self.close_popover(cx);
@@ -140,8 +170,9 @@ impl SideNotch {
             self.app = app;
         }
         self.enabled = enabled;
+        self.quiet = quiet;
         self.toast_corner = toast_corner;
-        let entries = if enabled {
+        let entries = if enabled && !quiet && layer_shell_usable(cx) {
             let state = self.app.read(cx);
             notch_entries(
                 &state.sidebar,
@@ -180,10 +211,8 @@ impl SideNotch {
         }
         self.opening = true;
         let notch = cx.entity();
-        let (options, fallback) = notch_options(slot, area, cx);
-        open_window_or(
-            options,
-            fallback,
+        open_window(
+            notch_options(slot, area, cx),
             cx,
             move |window, cx| cx.new(|cx| NotchView::new(notch, window, cx)),
             move |this, opened, cx| {
@@ -208,11 +237,16 @@ impl SideNotch {
         );
     }
 
-    /// Opens the chat's popover next to its face; a second click on the face closes it.
+    /// Opens the chat's popover next to its face; a second click on the face closes it. A chat
+    /// with its own window already is brought to the front instead.
     fn toggle(&mut self, chat_id: &str, cx: &mut Context<Self>) {
         let same = self.open_chat() == Some(chat_id);
         self.close_popover(cx);
         if same {
+            self.sync(cx);
+            return;
+        }
+        if activate_pop_out(chat_id, cx) {
             self.sync(cx);
             return;
         }
@@ -227,19 +261,21 @@ impl SideNotch {
             return;
         };
         let slot = popover_slot(notch.area, notch.slot, index);
-        let (options, fallback) = popover_options(slot, notch.area, cx);
+        let options = popover_options(slot, notch.area, cx);
         self.popover = Some(Popover {
             chat_id: chat_id.to_owned(),
             handle: None,
         });
         cx.notify();
         let (app, chat, owner) = (self.app.clone(), chat_id.to_owned(), cx.weak_entity());
+        let title = self.entries[index].title.clone();
         let opened_chat = chat.clone();
-        open_window_or(
+        open_window(
             options,
-            fallback,
             cx,
-            move |window, cx| cx.new(|cx| NotchPopoverView::new(app, chat, owner, window, cx)),
+            move |window, cx| {
+                cx.new(|cx| NotchPopoverView::new(app, chat, &title, owner, window, cx))
+            },
             move |this, opened, cx| {
                 let waiting = this.popover.as_ref().is_some_and(|popover| {
                     popover.chat_id == opened_chat && popover.handle.is_none()
@@ -259,6 +295,8 @@ impl SideNotch {
                 cx.notify();
             },
         );
+        // The chat open before may have been read: its face goes.
+        self.sync(cx);
     }
 
     fn close_popover(&mut self, cx: &mut Context<Self>) {
@@ -285,11 +323,12 @@ impl SideNotch {
     }
 }
 
-/// The primary display in logical pixels: the notch keeps to its right edge.
+/// The primary display in logical pixels, less the taskbar or Dock where the platform reports
+/// them: the notch keeps to its right edge.
 fn screen_area(cx: &App) -> WorkArea {
     let bounds = cx
         .primary_display()
-        .map(|display| display.bounds())
+        .map(|display| display.visible_bounds())
         .unwrap_or_else(|| Bounds::new(point(px(0.), px(0.)), size(px(1280.), px(720.))));
     WorkArea {
         left: f32::from(bounds.origin.x) as i32,
@@ -325,65 +364,54 @@ fn slot_options(slot: Slot, area: WorkArea, focus: bool) -> WindowOptions {
     }
 }
 
-/// The notch never takes the keyboard. Wayland: a layer surface on the right edge, centred by
-/// the compositor; a plain window where the compositor has no layer shell.
-fn notch_options(slot: Slot, area: WorkArea, cx: &App) -> (WindowOptions, Option<WindowOptions>) {
-    let options = move || slot_options(slot, area, false);
+/// The notch never takes the keyboard. On Wayland it is a layer surface on the right edge,
+/// centred by the compositor.
+fn notch_options(slot: Slot, area: WorkArea, cx: &App) -> WindowOptions {
+    #[allow(unused_mut)]
+    let mut options = slot_options(slot, area, false);
     #[cfg(target_os = "linux")]
     {
         use gpui_kit::layer_shell::KeyboardInteractivity;
-        layered(options, 0., KeyboardInteractivity::None, cx)
+        layered(&mut options, 0., KeyboardInteractivity::None, cx);
     }
     #[cfg(not(target_os = "linux"))]
-    {
-        let _ = cx;
-        (options(), None)
-    }
+    let _ = cx;
+    options
 }
 
 /// The popover takes the keyboard for the composer. On X11 a pop-up window cannot be focused,
 /// so it opens as a floating window there.
-fn popover_options(slot: Slot, area: WorkArea, cx: &App) -> (WindowOptions, Option<WindowOptions>) {
-    let options = move || {
-        #[allow(unused_mut)]
-        let mut options = slot_options(slot, area, true);
-        #[cfg(target_os = "linux")]
-        {
-            options.kind = WindowKind::Floating;
-        }
-        options
-    };
+fn popover_options(slot: Slot, area: WorkArea, cx: &App) -> WindowOptions {
+    #[allow(unused_mut)]
+    let mut options = slot_options(slot, area, true);
     #[cfg(target_os = "linux")]
     {
         use gpui_kit::layer_shell::KeyboardInteractivity;
+        options.kind = WindowKind::Floating;
         let gap = NOTCH_WIDTH + super::side_notch::POPOVER_GAP;
-        layered(options, gap, KeyboardInteractivity::OnDemand, cx)
+        layered(&mut options, gap, KeyboardInteractivity::OnDemand, cx);
     }
     #[cfg(not(target_os = "linux"))]
-    {
-        let _ = cx;
-        (options(), None)
-    }
+    let _ = cx;
+    options
 }
 
-/// On Wayland, `options` as a layer surface `right` pixels from the right edge, with `options`
-/// as a floating window for a compositor without layer shell (Wayland tiles a pop-up).
+/// On Wayland, turns `options` into a layer surface `right` pixels from the right edge. A
+/// client cannot place a plain Wayland window, so there is no fallback: without layer shell
+/// (GNOME, Niri) the notch stays closed, see [`layer_shell_usable`].
 #[cfg(target_os = "linux")]
 fn layered(
-    options: impl Fn() -> WindowOptions,
+    options: &mut WindowOptions,
     right: f32,
     keyboard: gpui_kit::layer_shell::KeyboardInteractivity,
     cx: &App,
-) -> (WindowOptions, Option<WindowOptions>) {
+) {
     use gpui_kit::layer_shell::{Anchor, Layer, LayerShellOptions};
 
-    if cx.compositor_name() != "Wayland" || LAYER_SHELL_REFUSED.load(Ordering::Relaxed) {
-        return (options(), None);
+    if cx.compositor_name() != "Wayland" {
+        return;
     }
-    let mut fallback = options();
-    fallback.kind = WindowKind::Floating;
-    let mut layer = options();
-    layer.kind = WindowKind::LayerShell(LayerShellOptions {
+    options.kind = WindowKind::LayerShell(LayerShellOptions {
         namespace: "rusty-teams-side-notch".to_owned(),
         layer: Layer::Overlay,
         // Anchored to one edge only, the compositor centres the surface along it.
@@ -392,14 +420,25 @@ fn layered(
         keyboard_interactivity: keyboard,
         ..Default::default()
     });
-    (layer, Some(fallback))
+}
+
+/// False on a Wayland compositor that refused a layer surface (the toasts' or the notch's).
+fn layer_shell_usable(cx: &App) -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        cx.compositor_name() != "Wayland" || !LAYER_SHELL_REFUSED.load(Ordering::Relaxed)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = cx;
+        true
+    }
 }
 
 /// Opens a window outside the current update (`open_window` draws right away, and the views
-/// read the notch while drawing). When the platform refuses `options`, `fallback` is tried.
-fn open_window_or<V: Render>(
+/// read the notch while drawing).
+fn open_window<V: Render>(
     options: WindowOptions,
-    fallback: Option<WindowOptions>,
     cx: &mut Context<SideNotch>,
     build: impl FnOnce(&mut Window, &mut App) -> Entity<V> + 'static,
     opened: impl FnOnce(&mut SideNotch, Option<AnyWindowHandle>, &mut Context<SideNotch>) + 'static,
@@ -408,32 +447,21 @@ fn open_window_or<V: Render>(
     let layered = matches!(options.kind, WindowKind::LayerShell(_));
     let notch = cx.weak_entity();
     cx.defer(move |cx| {
-        // A refused window never runs its builder, so the second try still finds it here.
-        let build = Rc::new(RefCell::new(Some(build)));
-        let mut result = None;
-        for (attempt, options) in std::iter::once(options).chain(fallback).enumerate() {
-            let build = build.clone();
-            let window = cx.open_window(options, move |window, cx| {
-                let view: AnyView = match build.borrow_mut().take() {
-                    Some(build) => build(window, cx).into(),
-                    None => cx.new(|_| Empty).into(),
-                };
+        let handle = cx
+            .open_window(options, move |window, cx| {
+                let view = build(window, cx);
                 cx.new(|cx| {
                     base::Root::new(view, window, cx)
                         .content_sized()
                         .bg(transparent_black())
                 })
-            });
-            if let Ok(window) = window {
-                result = Some((AnyWindowHandle::from(window), attempt > 0));
-                break;
-            }
-        }
+            })
+            .ok()
+            .map(AnyWindowHandle::from);
         #[cfg(target_os = "linux")]
-        if layered && result.is_none_or(|(_, fallback)| fallback) {
+        if layered && handle.is_none() {
             LAYER_SHELL_REFUSED.store(true, Ordering::Relaxed);
         }
-        let handle = result.map(|(handle, _)| handle);
         let kept = notch.update(cx, |this, cx| opened(this, handle, cx));
         if kept.is_err()
             && let Some(handle) = handle
@@ -460,10 +488,14 @@ fn prepare(handle: AnyWindowHandle, activatable: bool, cx: &mut App) {
         .ok();
 }
 
+/// Deferred: a window cannot be updated from inside its own update, which a click on the
+/// notch is, and closing the last face's popover from there removes the notch itself.
 fn remove_window(handle: AnyWindowHandle, cx: &mut App) {
-    handle
-        .update(cx, |_, window, _| window.remove_window())
-        .ok();
+    cx.defer(move |cx| {
+        handle
+            .update(cx, |_, window, _| window.remove_window())
+            .ok();
+    });
 }
 
 fn window_is_open(handle: AnyWindowHandle, cx: &App) -> bool {
@@ -598,12 +630,18 @@ impl NotchPopoverView {
     fn new(
         app: Entity<AppState>,
         chat_id: String,
+        title: &str,
         notch: WeakEntity<SideNotch>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
+        // Where the platform lists the popover (a floating window on X11), it goes by the chat.
+        window.set_window_title(title);
         let window_id = window.window_handle().window_id();
-        cx.on_release(move |_, cx| {
+        cx.on_release(move |this: &mut Self, cx| {
+            // The notch closes the popover on its own too (do not disturb, another org).
+            this.conversation
+                .update(cx, |conversation, cx| conversation.save_draft_now(cx));
             notch
                 .update(cx, |notch, cx| notch.popover_closed(window_id, cx))
                 .ok();

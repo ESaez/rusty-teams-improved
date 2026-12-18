@@ -93,9 +93,10 @@ struct OpenWindow {
 }
 
 /// Set once the compositor refused a layer-shell card (GNOME has no layer shell): every
-/// refused try leaves a surface behind, so later cards open as windows right away.
+/// refused try leaves a surface behind, so later cards open as windows right away. The side
+/// notch reads and sets it too.
 #[cfg(target_os = "linux")]
-static LAYER_SHELL_REFUSED: AtomicBool = AtomicBool::new(false);
+pub(super) static LAYER_SHELL_REFUSED: AtomicBool = AtomicBool::new(false);
 
 impl OpenWindow {
     fn place(&self, native: NativeHandle, slot: Slot, x: i32, cx: &mut App) {
@@ -548,6 +549,23 @@ impl NotificationCenter {
         }
         self.on_selection(cx);
         self.sync_tray(cx);
+        // The side notch follows the org the window shows.
+        cx.notify();
+    }
+
+    /// The side notch stays away while notifications are quiet (do not disturb, paused) and
+    /// while the user shares a screen, where the audience would see it.
+    pub fn side_notch_quiet(&self, cx: &App) -> bool {
+        let state = self.app.read(cx);
+        let sharing_screen = self.calls.read(cx).call.as_ref().is_some_and(|call| {
+            call.model
+                .local_share_source
+                .as_ref()
+                .is_some_and(|source| source.kind != calling::ShareKind::Window)
+        });
+        own_do_not_disturb(state)
+            || state.notifications_paused(chrono::Utc::now())
+            || sharing_screen
     }
 
     /// Call sounds and the call's tray state follow the org that holds the call.

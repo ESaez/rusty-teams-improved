@@ -147,8 +147,8 @@ pub fn notch_slot(area: WorkArea, faces: usize, toast_corner: Corner) -> Slot {
 pub fn popover_slot(area: WorkArea, notch: Slot, index: usize) -> Slot {
     let physical = |value: f32| (value * area.scale).round() as i32;
     let width = physical(POPOVER_WIDTH);
-    let height = physical(POPOVER_HEIGHT).min(area.bottom - area.top);
     let margin = physical(POPOVER_MARGIN);
+    let height = physical(POPOVER_HEIGHT).min(area.bottom - area.top - 2 * margin);
     let face_y = notch.y + physical(face_centre(index));
     let top = area.top + margin;
     let bottom = (area.bottom - margin - height).max(top);
@@ -362,6 +362,8 @@ mod tests {
             ..area(1.)
         };
         let popover = popover_slot(tiny, notch_slot(tiny, 1, Corner::BottomRight), 0);
-        assert!(popover.y >= 0 && popover.height <= 400);
+        let margin = POPOVER_MARGIN as i32;
+        assert_eq!(popover.y, margin);
+        assert_eq!(popover.y + popover.height, 400 - margin);
     }
 }
