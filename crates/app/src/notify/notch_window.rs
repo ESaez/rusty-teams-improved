@@ -66,6 +66,8 @@ pub struct SideNotch {
     window: Option<NotchWindow>,
     opening: bool,
     popover: Option<Popover>,
+    /// What the diagnostics log last said about the notch, so it says each change once.
+    status: &'static str,
     demo_open: bool,
     app_subscription: Subscription,
     _center_observation: Subscription,
@@ -123,6 +125,7 @@ impl SideNotch {
             window: None,
             opening: false,
             popover: None,
+            status: "",
             demo_open: demo.as_deref() == Some("open"),
             app_subscription,
             _center_observation: center_observation,
@@ -172,7 +175,8 @@ impl SideNotch {
         self.enabled = enabled;
         self.quiet = quiet;
         self.toast_corner = toast_corner;
-        let entries = if enabled && !quiet && layer_shell_usable(cx) {
+        let layer_shell = layer_shell_usable(cx);
+        let entries = if enabled && !quiet && layer_shell {
             let state = self.app.read(cx);
             notch_entries(
                 &state.sidebar,
@@ -183,6 +187,17 @@ impl SideNotch {
         } else {
             Vec::new()
         };
+        let status = match () {
+            _ if !enabled => "off",
+            _ if quiet => "hidden: do not disturb, paused notifications or a shared screen",
+            _ if !layer_shell => "hidden: the compositor has no layer shell",
+            _ if entries.is_empty() => "hidden: no unread chats",
+            _ => "shown",
+        };
+        if status != self.status {
+            log::info!("side notch {status}");
+            self.status = status;
+        }
         if entries != self.entries {
             self.entries = entries;
             cx.notify();
@@ -210,6 +225,10 @@ impl SideNotch {
             return;
         }
         self.opening = true;
+        log::info!(
+            "side notch opens with {} faces at {slot:?} in {area:?}",
+            self.entries.len()
+        );
         let notch = cx.entity();
         open_window(
             notch_options(slot, area, cx),
@@ -456,6 +475,7 @@ fn open_window<V: Render>(
                         .bg(transparent_black())
                 })
             })
+            .inspect_err(|error| log::warn!("side notch window did not open: {error:#}"))
             .ok()
             .map(AnyWindowHandle::from);
         #[cfg(target_os = "linux")]
