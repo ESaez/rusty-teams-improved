@@ -88,6 +88,36 @@ pub fn notch_entries(
         .collect()
 }
 
+/// What a click on a chat's face does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FaceClick {
+    /// The chat's popover is open: a second click closes it.
+    ClosePopover,
+    /// The chat has its own pop-out window: that comes forward.
+    ShowPopOut,
+    /// The main window shows the chat: it comes forward. A popover would be a second composer
+    /// on the same chat, and the two would overwrite each other's draft.
+    ShowMainWindow,
+    OpenPopover,
+}
+
+pub fn face_click(
+    chat_id: &str,
+    open_popover: Option<&str>,
+    has_pop_out: bool,
+    main_window_chat: Option<&str>,
+) -> FaceClick {
+    if open_popover == Some(chat_id) {
+        FaceClick::ClosePopover
+    } else if has_pop_out {
+        FaceClick::ShowPopOut
+    } else if main_window_chat == Some(chat_id) {
+        FaceClick::ShowMainWindow
+    } else {
+        FaceClick::OpenPopover
+    }
+}
+
 fn last_at(chat: &ChatRecord) -> Option<DateTime<Utc>> {
     chat.preview_at.or(chat.last_message_at)
 }
@@ -259,6 +289,48 @@ mod tests {
     }
 
     #[test]
+    fn the_open_chat_just_past_the_limit_keeps_a_place() {
+        let mut chats: Vec<ChatRecord> = (10..13)
+            .map(|minute| chat(&format!("c{minute}"), minute, true))
+            .collect();
+        chats.push(chat("open", 1, false));
+        let entries = notch_entries(&sidebar(chats), &Directory::default(), Some("open"), 3);
+        assert_eq!(ids(&entries), ["c12", "c11", "open"]);
+    }
+
+    #[test]
+    fn a_click_closes_the_open_popover_of_its_chat() {
+        let click = face_click("a", Some("a"), true, Some("a"));
+        assert_eq!(click, FaceClick::ClosePopover);
+    }
+
+    #[test]
+    fn a_click_brings_the_chats_own_window_forward() {
+        assert_eq!(face_click("a", None, true, None), FaceClick::ShowPopOut);
+        assert_eq!(
+            face_click("a", Some("b"), true, Some("a")),
+            FaceClick::ShowPopOut
+        );
+    }
+
+    #[test]
+    fn a_click_on_the_chat_the_main_window_shows_brings_it_forward() {
+        assert_eq!(
+            face_click("a", Some("b"), false, Some("a")),
+            FaceClick::ShowMainWindow
+        );
+    }
+
+    #[test]
+    fn a_click_opens_any_other_chat_in_the_popover() {
+        assert_eq!(face_click("a", None, false, None), FaceClick::OpenPopover);
+        assert_eq!(
+            face_click("a", Some("b"), false, Some("b")),
+            FaceClick::OpenPopover
+        );
+    }
+
+    #[test]
     fn counts_come_from_the_directory_and_fall_back_to_a_dot() {
         let mut directory = Directory::default();
         directory.unread_counts.insert("counted".to_owned(), 3);
@@ -299,6 +371,20 @@ mod tests {
         assert_eq!(slot.width, NOTCH_WIDTH as i32);
         assert_eq!(slot.height, notch_height(2) as i32);
         assert_eq!(slot.y, (1080 - slot.height) / 2);
+    }
+
+    #[test]
+    fn the_notch_and_popover_stay_below_a_menu_bar() {
+        let below_menu_bar = WorkArea {
+            top: 40,
+            bottom: 300,
+            ..area(1.)
+        };
+        let notch = notch_slot(below_menu_bar, MAX_FACES, Corner::BottomRight);
+        assert_eq!(notch.y, 40);
+        let popover = popover_slot(below_menu_bar, notch, 0);
+        assert_eq!(popover.y, 40 + POPOVER_MARGIN as i32);
+        assert_eq!(popover.y + popover.height, 300 - POPOVER_MARGIN as i32);
     }
 
     #[test]

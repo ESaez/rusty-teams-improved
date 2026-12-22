@@ -130,17 +130,15 @@ pub fn pop_out_chat(app: &Entity<AppState>, chat_id: &str, cx: &mut App) {
     });
 }
 
-/// Brings the chat's pop-out window to the front, if it has one.
-pub fn activate_pop_out(chat_id: &str, cx: &mut App) -> bool {
-    let Some(handle) = cx
+/// The chat's pop-out window, if it has one that is still open.
+pub fn pop_out_window(chat_id: &str, cx: &App) -> Option<AnyWindowHandle> {
+    let handle = cx
         .try_global::<ChatPopOuts>()
-        .and_then(|pop_outs| pop_outs.windows.get(chat_id).copied())
-    else {
-        return false;
-    };
-    handle
-        .update(cx, |_, window, _| window.activate_window())
-        .is_ok()
+        .and_then(|pop_outs| pop_outs.windows.get(chat_id).copied())?;
+    cx.windows()
+        .iter()
+        .any(|window| window.window_id() == handle.window_id())
+        .then_some(handle)
 }
 
 pub fn return_to_main_window(

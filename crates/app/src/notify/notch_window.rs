@@ -19,14 +19,14 @@ use super::layout::Slot;
 use super::platform::{self, WorkArea};
 use super::rules::Corner as ToastCorner;
 use super::side_notch::{
-    BODY_RADIUS, EAR_RADIUS, FACE_SIZE, MAX_FACES, NOTCH_WIDTH, NotchEntry, body_height,
-    face_centre, notch_entries, notch_height, notch_slot, popover_slot,
+    BODY_RADIUS, EAR_RADIUS, FACE_SIZE, FaceClick, MAX_FACES, NOTCH_WIDTH, NotchEntry, body_height,
+    face_centre, face_click, notch_entries, notch_height, notch_slot, popover_slot,
 };
 use crate::app_state::{AppEvent, AppState, Selection};
 use crate::i18n::tr;
 use crate::theme;
 use crate::views::avatar::spec_avatar;
-use crate::views::chat_pop_out::activate_pop_out;
+use crate::views::chat_pop_out::pop_out_window;
 use crate::views::conversation::{ConversationView, hosted_conversation};
 use crate::views::image_viewer_host::ImageViewerHost;
 use crate::views::widgets::{Corner, corner_badge, count_badge, dot};
@@ -257,18 +257,49 @@ impl SideNotch {
     }
 
     /// Opens the chat's popover next to its face; a second click on the face closes it. A chat
-    /// with its own window already is brought to the front instead.
+    /// with a window already (its pop-out, the main window) is brought to the front instead.
     fn toggle(&mut self, chat_id: &str, cx: &mut Context<Self>) {
-        let same = self.open_chat() == Some(chat_id);
+        let pop_out = pop_out_window(chat_id, cx);
+        let click = face_click(
+            chat_id,
+            self.open_chat(),
+            pop_out.is_some(),
+            self.main_window_chat(cx).as_deref(),
+        );
         self.close_popover(cx);
-        if same {
-            self.sync(cx);
-            return;
+        match click {
+            FaceClick::ClosePopover => {}
+            FaceClick::ShowPopOut => {
+                if let Some(handle) = pop_out {
+                    handle
+                        .update(cx, |_, window, _| window.activate_window())
+                        .ok();
+                }
+            }
+            FaceClick::ShowMainWindow => {
+                // Selecting the chat again leaves a page such as Mentions for the chat.
+                let selection = Selection::Chat(chat_id.to_owned());
+                self.app.update(cx, |state, cx| state.select(selection, cx));
+                crate::main_window::show(cx);
+            }
+            FaceClick::OpenPopover => {
+                self.open_popover(chat_id, cx);
+                return;
+            }
         }
-        if activate_pop_out(chat_id, cx) {
-            self.sync(cx);
-            return;
+        self.sync(cx);
+    }
+
+    /// The chat the open main window shows, which belongs to the notch's org.
+    fn main_window_chat(&self, cx: &App) -> Option<String> {
+        crate::main_window::current(cx)?;
+        match &self.app.read(cx).selection {
+            Some(Selection::Chat(chat_id)) => Some(chat_id.clone()),
+            _ => None,
         }
+    }
+
+    fn open_popover(&mut self, chat_id: &str, cx: &mut Context<Self>) {
         let Some(index) = self
             .entries
             .iter()

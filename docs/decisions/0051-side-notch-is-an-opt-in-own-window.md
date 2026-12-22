@@ -26,9 +26,9 @@ The popover hosts the same conversation view as a popped-out chat (`Conversation
 
 On X11 a pop-up window (override-redirect) cannot take the keyboard, so the popover opens as a floating window there. On Wayland both are layer surfaces; a compositor without layer shell (GNOME, Niri) gets no notch, because a client cannot place a plain Wayland window and a loose window in the dock is worse than none.
 
-The notch hides while notifications are quiet (do not disturb, paused) and while the user shares a screen, where the audience would see it. Sharing a single window leaves it. It shows the chats of the org the main window shows, while toasts cover every loaded org.
+The notch hides while notifications are quiet (do not disturb, paused) and while the user shares a screen, where the audience would see it. An open popover closes with it; its draft is saved, as on any close. Sharing a single window leaves both. It shows the chats of the org the main window shows, while toasts cover every loaded org.
 
-A click on the face of a chat that is already popped out brings that window forward instead of opening a second composer for the same draft.
+A click on the face of a chat that already has a window brings that window forward instead of opening a second composer for the same draft: its pop-out, or the main window when it shows that chat. Two composers on one chat would each save their own text over the other's.
 
 ## Consequences
 

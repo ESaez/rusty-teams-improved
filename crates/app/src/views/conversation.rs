@@ -1117,13 +1117,13 @@ impl ConversationView {
         view
     }
 
-    #[cfg_attr(not(windows), allow(dead_code))]
     /// Writes the composer's draft now instead of after the typing pause.
     pub fn save_draft_now(&self, cx: &mut App) {
         self.composer
             .update(cx, |composer, cx| composer.save_draft_now(cx));
     }
 
+    #[cfg_attr(not(windows), allow(dead_code))]
     pub fn composer_is_empty(&self, cx: &App) -> bool {
         self.composer.read(cx).is_empty(cx)
     }
