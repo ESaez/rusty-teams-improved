@@ -28,7 +28,7 @@ On X11 a pop-up window (override-redirect) cannot take the keyboard, so the popo
 
 The notch hides while notifications are quiet (do not disturb, paused) and while the user shares a screen, where the audience would see it. An open popover closes with it; its draft is saved, as on any close. Sharing a single window leaves both. It shows the chats of the org the main window shows, while toasts cover every loaded org.
 
-A click on the face of a chat that already has a window brings that window forward instead of opening a second composer for the same draft: its pop-out, or the main window when it shows that chat. Two composers on one chat would each save their own text over the other's.
+A click on the face of a chat that already has a window brings that window forward instead of opening a second composer for the same draft: its pop-out, or the main window when it shows that chat. Two composers on one chat would each save their own text over the other's. For the same reason an open popover closes, and saves its draft, when its chat is selected in the main window or popped out.
 
 ## Consequences
 

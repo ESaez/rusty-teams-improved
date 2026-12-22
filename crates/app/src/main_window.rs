@@ -9,6 +9,8 @@ use std::rc::Rc;
 
 use gpui_kit::*;
 
+use crate::notify::platform;
+
 type Opener = Rc<dyn Fn(&mut App) -> Option<AnyWindowHandle>>;
 
 pub struct MainWindow {
@@ -85,14 +87,26 @@ pub fn show(cx: &mut App) {
 /// the launch (on GNOME, its busy cursor).
 pub fn show_for_launch(activation_token: Option<String>, cx: &mut App) {
     cx.defer(move |cx| {
-        if let Some(handle) = current(cx)
-            && handle
+        let open = current(cx).and_then(|handle| {
+            let native = handle
+                .update(cx, |_, window, _| platform::native_handle(window))
+                .ok()?;
+            Some((handle, native))
+        });
+        if let Some((handle, native)) = open {
+            // Windows closes the window into the tray by hiding it: activating does not undo that.
+            if let Some(native) = native {
+                platform::restore_and_raise(native);
+            }
+            handle
                 .update(cx, |_, window, _| {
-                    hand_activation_token(activation_token.clone());
+                    hand_activation_token(activation_token);
                     window.activate_window();
                 })
-                .is_ok()
-        {
+                .ok();
+            // macOS: the side notch takes clicks while another app is active, and a window
+            // alone does not come in front of that app.
+            cx.activate(true);
             return;
         }
         let Some(open) = cx.try_global::<MainWindow>().map(|main| main.open.clone()) else {

@@ -139,7 +139,9 @@ impl SideNotch {
             | AppEvent::Directory
             | AppEvent::Status
             | AppEvent::Refresh
-            | AppEvent::Call => this.sync(cx),
+            | AppEvent::Call
+            // The main window may show the popover's chat now.
+            | AppEvent::Selection => this.sync(cx),
             AppEvent::Images(_) => cx.notify(),
             _ => {}
         })
@@ -172,6 +174,7 @@ impl SideNotch {
             self.app_subscription = Self::watch(&app, cx);
             self.app = app;
         }
+        self.close_popover_shown_elsewhere(cx);
         self.enabled = enabled;
         self.quiet = quiet;
         self.toast_corner = toast_corner;
@@ -259,21 +262,17 @@ impl SideNotch {
     /// Opens the chat's popover next to its face; a second click on the face closes it. A chat
     /// with a window already (its pop-out, the main window) is brought to the front instead.
     fn toggle(&mut self, chat_id: &str, cx: &mut Context<Self>) {
-        let pop_out = pop_out_window(chat_id, cx);
-        let click = face_click(
-            chat_id,
-            self.open_chat(),
-            pop_out.is_some(),
-            self.main_window_chat(cx).as_deref(),
-        );
+        let click = self.click_on(chat_id, self.open_chat(), cx);
         self.close_popover(cx);
         match click {
             FaceClick::ClosePopover => {}
             FaceClick::ShowPopOut => {
-                if let Some(handle) = pop_out {
+                if let Some(handle) = pop_out_window(chat_id, cx) {
                     handle
                         .update(cx, |_, window, _| window.activate_window())
                         .ok();
+                    // The notch takes clicks while another app is active (macOS).
+                    cx.activate(true);
                 }
             }
             FaceClick::ShowMainWindow => {
@@ -288,6 +287,26 @@ impl SideNotch {
             }
         }
         self.sync(cx);
+    }
+
+    fn click_on(&self, chat_id: &str, open_popover: Option<&str>, cx: &App) -> FaceClick {
+        face_click(
+            chat_id,
+            open_popover,
+            pop_out_window(chat_id, cx).is_some(),
+            self.main_window_chat(cx).as_deref(),
+        )
+    }
+
+    /// Closes the popover, which saves its draft, once another window shows its chat: each chat
+    /// has one composer.
+    fn close_popover_shown_elsewhere(&mut self, cx: &mut Context<Self>) {
+        let elsewhere = self
+            .open_chat()
+            .is_some_and(|chat_id| self.click_on(chat_id, None, cx) != FaceClick::OpenPopover);
+        if elsewhere {
+            self.close_popover(cx);
+        }
     }
 
     /// The chat the open main window shows, which belongs to the notch's org.
