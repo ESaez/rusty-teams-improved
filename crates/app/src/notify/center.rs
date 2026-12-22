@@ -573,6 +573,7 @@ impl NotificationCenter {
         if self.calls != *state {
             self.calls = state.clone();
             self.sync_call_sounds(cx);
+            cx.notify();
         }
     }
 
@@ -607,7 +608,11 @@ impl NotificationCenter {
             AppEvent::MeetingReminder if *source == self.home => self.on_meeting_reminder(cx),
             AppEvent::MeetingChime if *source == self.home => self.on_meeting_chime(cx),
             AppEvent::CallTone(tone) if *source == self.calls => self.on_call_tone(*tone, cx),
-            AppEvent::Call if *source == self.calls => self.sync_call_sounds(cx),
+            AppEvent::Call if *source == self.calls => {
+                self.sync_call_sounds(cx);
+                // The side notch hides while a screen is shared, also in another org's call.
+                cx.notify();
+            }
             _ if *source != self.app => {}
             AppEvent::Selection => self.on_selection(cx),
             AppEvent::Sidebar => self.refresh_badge(cx),
