@@ -4,7 +4,7 @@ use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
-use super::blocks::{Block, Inline, StyleFlags, TableCell};
+use super::blocks::{Block, Inline, Script, StyleFlags, TableCell};
 use super::flow_text::{FlowSegment, FlowText};
 use super::hooks::jump_to_quoted;
 use super::selectable::{Pill, SelectableRichText};
@@ -13,7 +13,7 @@ use crate::widgets::symbol;
 use app_base::emoji::fluent;
 use app_base::theme;
 use app_base::ui_locale::tr;
-use teams_core::Align;
+use teams_core::{Align, FontSize};
 
 const LIST_GAP: f32 = 2.;
 const INDENT_STEP: f32 = teams_core::INDENT_PIXELS as f32;
@@ -35,37 +35,45 @@ pub const CODE_LINE_TAG: &str = "message/code-line";
 pub const CODE_BLOCK_TAG: &str = "message/code-block";
 pub const CODE_BODY_TAG: &str = "message/code-block-body";
 pub const CODE_LINES_TAG: &str = "message/code-block-lines";
+pub const TABLE_TAG: &str = "message/table";
+pub const TABLE_SCROLL_TAG: &str = "message/table-scroll";
 
 pub fn render_blocks(blocks: &[Block], id: &str, own: bool, cx: &App) -> AnyElement {
-    render_blocks_with_images(blocks, id, own, cx, &|_, _| None)
+    render_blocks_with_images(blocks, id, own, None, cx, &|_, _| None)
 }
 
 type ImageView<'a> = dyn Fn(&str, &str) -> Option<AnyElement> + 'a;
 
+/// `trailing_room` reserves that much room after the last line of text, for the time of a bubble.
 pub fn render_blocks_with_images(
     blocks: &[Block],
     id: &str,
     own: bool,
+    trailing_room: Option<usize>,
     cx: &App,
     image: &ImageView<'_>,
 ) -> AnyElement {
-    render_block_list(blocks, id, own, 0, 6., cx, image)
+    render_block_list(blocks, id, own, 0, 6., trailing_room, cx, image)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn render_block_list(
     blocks: &[Block],
     id: &str,
     own: bool,
     depth: usize,
     gap: f32,
+    trailing_room: Option<usize>,
     cx: &App,
     image: &ImageView<'_>,
 ) -> AnyElement {
+    let last_index = blocks.len().saturating_sub(1);
     v_flex()
         .w_full()
         .gap(px(gap))
         .children(blocks.iter().enumerate().map(|(index, block)| {
-            render_block(block, format!("{id}-{index}"), own, depth, cx, image)
+            let room = trailing_room.filter(|_| index == last_index);
+            render_block(block, format!("{id}-{index}"), own, depth, room, cx, image)
         }))
         .into_any_element()
 }
@@ -75,11 +83,18 @@ fn render_block(
     id: String,
     own: bool,
     depth: usize,
+    trailing_room: Option<usize>,
     cx: &App,
     image: &ImageView<'_>,
 ) -> AnyElement {
     match block {
-        Block::Paragraph(inline) => render_inline(inline, id, own, cx),
+        Block::Paragraph(inline) => match trailing_room {
+            Some(room) => {
+                let padded = inline.with_trailing_room(room);
+                render_inline(&padded, id, own, cx)
+            }
+            None => render_inline(inline, id, own, cx),
+        },
         Block::Heading { level, inline } => div()
             .w_full()
             .text_size(px(heading_size(*level)))
@@ -112,7 +127,9 @@ fn render_block(
             .bg(theme::quote_fill())
             .text_size(px(12.5))
             .text_color(theme::text_muted())
-            .child(render_block_list(children, &id, own, depth, 6., cx, image))
+            .child(render_block_list(
+                children, &id, own, depth, 6., None, cx, image,
+            ))
             .into_any_element(),
         Block::Quote(children) => div()
             .w_full()
@@ -123,12 +140,16 @@ fn render_block(
             .rounded_r(px(4.))
             .bg(theme::quote_fill())
             .text_color(theme::text_soft())
-            .child(render_block_list(children, &id, own, depth, 6., cx, image))
+            .child(render_block_list(
+                children, &id, own, depth, 6., None, cx, image,
+            ))
             .into_any_element(),
         Block::Indent { level, children } => div()
             .w_full()
             .pl(px(f32::from(*level) * INDENT_STEP))
-            .child(render_block_list(children, &id, own, depth, 6., cx, image))
+            .child(render_block_list(
+                children, &id, own, depth, 6., None, cx, image,
+            ))
             .into_any_element(),
         Block::List {
             ordered,
@@ -141,6 +162,7 @@ fn render_block(
                 own,
                 depth + 1,
                 LIST_GAP,
+                trailing_room.filter(|_| index + 1 == items.len()),
                 cx,
                 image,
             )
@@ -576,14 +598,18 @@ fn render_list(
             } else {
                 BULLETS[depth.min(BULLETS.len() - 1)].to_owned()
             };
+            let rtl = item.first().is_some_and(Block::starts_rtl);
             h_flex()
                 .w_full()
                 .items_start()
+                .when(rtl, |row| row.flex_row_reverse())
                 .child(
                     div()
                         .flex_none()
                         .w(px(marker_width))
-                        .when(ordered, |marker| marker.pr(px(4.)).text_right())
+                        .when(rtl && !ordered, |marker| marker.text_right())
+                        .when(rtl && ordered, |marker| marker.pl(px(4.)))
+                        .when(!rtl && ordered, |marker| marker.pr(px(4.)).text_right())
                         .text_color(marker_color)
                         .child(marker),
                 )
@@ -682,18 +708,46 @@ pub fn render_table(
                     }
                 }))
         }));
-    // Only a horizontal delta (shift and wheel, or a trackpad) moves the table: a plain wheel
-    // scrolls the chat.
-    let scroll_id = SharedString::from(format!("{id}-scroll"));
-    div()
-        .id(scroll_id.clone())
-        .max_w_full()
-        .min_w_0()
-        .restrict_scroll_to_axis()
-        .child(table)
-        .overflow_x_scrollbar()
-        .id(scroll_id)
-        .into_any_element()
+    TableScroll {
+        id: SharedString::from(format!("{id}-scroll")).into(),
+        table,
+    }
+    .into_any_element()
+}
+
+#[derive(IntoElement)]
+struct TableScroll {
+    id: ElementId,
+    table: Div,
+}
+
+impl RenderOnce for TableScroll {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let handle = window
+            .use_keyed_state(self.id.clone(), cx, |_, _| ScrollHandle::default())
+            .read(cx)
+            .clone();
+
+        // GPUI measures scroll extent from immediate children. Keep the table directly
+        // inside the viewport so the columns' minimum widths contribute to that extent.
+        div()
+            .id(self.id)
+            .relative()
+            .max_w_full()
+            .min_w_0()
+            .child(
+                div()
+                    .id("viewport")
+                    .flex()
+                    .max_w_full()
+                    .overflow_x_scroll()
+                    .restrict_scroll_to_axis()
+                    .track_scroll(&handle)
+                    .debug_selector(|| TABLE_SCROLL_TAG.into())
+                    .child(self.table.flex_none().debug_selector(|| TABLE_TAG.into())),
+            )
+            .horizontal_scrollbar(&handle)
+    }
 }
 
 /// The width a table asks for: every column at its longest line, plus the borders.
@@ -798,7 +852,7 @@ fn table_column_widths(
             cell.inline.text.hash(&mut hasher);
             for segment in &cell.inline.segments {
                 (segment.range.clone(), segment.emoji.is_some()).hash(&mut hasher);
-                format!("{:?}", segment.style).hash(&mut hasher);
+                hash_style_flags(segment.style, &mut hasher);
             }
             width.to_bits().hash(&mut hasher);
         }
@@ -818,6 +872,34 @@ fn table_column_widths(
     }
     cache.insert(key, widths.clone());
     widths
+}
+
+fn hash_style_flags(style: StyleFlags, hasher: &mut impl std::hash::Hasher) {
+    use std::hash::Hash as _;
+    (
+        style.bold,
+        style.italic,
+        style.code,
+        style.mention,
+        style.link,
+        style.strike,
+        style.underline,
+        match style.script {
+            None => 0u8,
+            Some(Script::Super) => 1,
+            Some(Script::Sub) => 2,
+        },
+        match style.size {
+            None => (0u8, 0u16),
+            Some(FontSize::Small) => (1, 0),
+            Some(FontSize::Large) => (2, 0),
+            Some(FontSize::Hidden) => (3, 0),
+            Some(FontSize::Pixels(px)) => (4, px),
+        },
+        style.color,
+        style.background,
+    )
+        .hash(hasher);
 }
 
 /// `advances` gives every character of a cell's text with the width it is drawn at.
@@ -894,6 +976,9 @@ fn is_word_char(c: char) -> bool {
         || matches!(c, '\u{1E00}'..='\u{1EFF}')
         || matches!(c, '\u{0300}'..='\u{036F}')
         || matches!(c, '\u{0980}'..='\u{09FF}')
+        || matches!(c, '\u{0590}'..='\u{08FF}')
+        || matches!(c, '\u{FB1D}'..='\u{FDFF}')
+        || matches!(c, '\u{FE70}'..='\u{FEFC}')
         || matches!(
             c,
             '-' | '_'
@@ -992,24 +1077,25 @@ const VARIATION_SELECTOR: char = '\u{fe0f}';
 /// a fallback face such as an installed Segoe UI Emoji (COLR) would draw without color.
 pub fn emoji_glyph_ranges(text: &str) -> Vec<std::ops::Range<usize>> {
     use unicode_segmentation::UnicodeSegmentation as _;
-    let mut ranges = keycap_ranges(text);
-    if !text.is_ascii() {
-        let glyphs: Vec<_> = text
-            .grapheme_indices(true)
-            // A lone digit, # or * is text: the keycaps that start with one are found above.
-            .filter(|(_, grapheme)| !grapheme.starts_with(|first: char| first.is_ascii()))
-            .filter(|(_, grapheme)| {
-                is_flag(grapheme)
-                    || (grapheme
-                        .chars()
-                        .next()
-                        .is_some_and(|first| emoji_starts().contains(&first))
-                        && app_base::emoticons::shows_as_emoji(grapheme))
-            })
-            .map(|(start, grapheme)| start..start + grapheme.len())
-            .collect();
-        ranges.extend(glyphs);
+    if text.is_ascii() {
+        return Vec::new();
     }
+    let mut ranges = keycap_ranges(text);
+    let glyphs: Vec<_> = text
+        .grapheme_indices(true)
+        // A lone digit, # or * is text: the keycaps that start with one are found above.
+        .filter(|(_, grapheme)| !grapheme.starts_with(|first: char| first.is_ascii()))
+        .filter(|(_, grapheme)| {
+            is_flag(grapheme)
+                || (grapheme
+                    .chars()
+                    .next()
+                    .is_some_and(|first| emoji_starts().contains(&first))
+                    && app_base::emoticons::shows_as_emoji(grapheme))
+        })
+        .map(|(start, grapheme)| start..start + grapheme.len())
+        .collect();
+    ranges.extend(glyphs);
     ranges.sort_by_key(|range| range.start);
     ranges
 }
@@ -1306,6 +1392,7 @@ fn render_inline(inline: &Inline, id: String, own: bool, cx: &App) -> AnyElement
                     theme::text(),
                 ),
             )
+            .right_to_left(inline.starts_rtl())
             .links(inline.links())
             .font_overrides(font_overrides)
             .pills(pills)

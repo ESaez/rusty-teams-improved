@@ -11,13 +11,21 @@ pub const ORGS_FILE: &str = "orgs.json";
 pub const OPEN_CONVERSATION_FLAG: &str = "--open-conversation";
 /// Start flag older versions passed when they restarted after a refused guest org; it is dropped.
 pub const REFUSED_ORG_FLAG: &str = "--refused-org";
+/// Start flag that opens a Teams message link at that message, the way the OS hands such a link to the app.
+pub const OPEN_LINK_FLAG: &str = "--open-link";
 pub const HOME_DATABASE: &str = "cache.sqlite3";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Org {
     pub id: String,
     pub name: String,
+    /// Another org than the account's home org, so it needs its own tokens and cache: a tenant
+    /// the account is a guest in, or a second tenant it is a member of (`member`).
     pub guest: bool,
+    /// The account is a member of this other org, not a guest. It is opened, watched and cached
+    /// like a guest org; only the name shown differs.
+    #[serde(default)]
+    pub member: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -105,6 +113,7 @@ mod tests {
             id: id.into(),
             name: id.into(),
             guest,
+            member: false,
         }
     }
 

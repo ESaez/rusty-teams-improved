@@ -5,7 +5,7 @@ use std::time::Duration;
 use tokio::sync::{Notify, OnceCell, watch};
 use tokio::time::Instant;
 
-use calling::meeting::{LiveMeeting, fetch_live_meeting};
+use calling::camera::CameraStart;
 use calling::{
     AcceptMode, BackgroundCache, CallControl, CallEngine, CallHandle, CallSpec, CallState,
     CallUpdate, DefaultBackground, DeviceChoice, EndReason, EngineConfig, EngineEvent,
@@ -106,10 +106,13 @@ pub struct CallLauncher {
 }
 
 impl CallLauncher {
+    /// `on_consumer_refusal` runs when Microsoft refuses the account as a personal one: the
+    /// engine never starts, and it may be the only part of the app that sees the refusal.
     pub fn start(
         transport: Arc<dyn Transport>,
         ringable: bool,
         on_event: impl Fn(EngineEvent) + Send + 'static,
+        on_consumer_refusal: impl Future<Output = ()> + Send + 'static,
     ) -> Arc<CallLauncher> {
         let launcher = Arc::new(CallLauncher {
             engine: watch::channel(None).0,
@@ -121,15 +124,27 @@ impl CallLauncher {
         // Kept across retries: a fresh session would forget the token cooldown and reload the tabs each try.
         let sessions = Arc::new(OnceCell::new());
         crate::runtime::handle().spawn(async move {
-            let (engine, mut events) = start_with_retry(
+            let Some((engine, mut events)) = start_with_retry(
                 || start_engine(transport.clone(), sessions.clone(), ringable),
                 &running.starts,
                 start_refused,
                 &START_RETRY_STEPS,
                 START_RETRY_STEADY,
             )
-            .await;
-            crate::diagnostics::record("calls: engine ready, registered with the registrar");
+            .await
+            else {
+                on_consumer_refusal.await;
+                return;
+            };
+            let endpoints = chatsvc::endpoints::resolve(&engine.session()).await;
+            crate::diagnostics::record(format!(
+                "calls: engine ready, registered with the registrar (host {}, registrar {})",
+                endpoints
+                    .trouter_host
+                    .as_deref()
+                    .unwrap_or(chatsvc::realtime::DEFAULT_TROUTER_HOST),
+                chatsvc::endpoints::registrar_host(&endpoints.registrar)
+            ));
             engine.set_default_camera(running.default_camera.lock().expect("camera lock").clone());
             engine.set_default_mic(*running.default_mic.lock().expect("mic lock"));
             running.engine.send_replace(Some(engine));
@@ -157,11 +172,33 @@ impl CallLauncher {
         refused.is_some_and(|refused| refused.teams_asks)
     }
 
-    fn start_when_ready(&self, spec: CallSpec, kind: OutgoingKind) -> CallHandle {
-        let (handle, control) = call_channel();
+    pub(super) fn start_when_ready(
+        &self,
+        spec: CallSpec,
+        concurrent: bool,
+        camera: CameraStart,
+    ) -> CallHandle {
+        let (handle, mut control) = call_channel();
+        let start_camera = camera != CameraStart::Off;
+        if let CameraStart::Preview(binding) = camera {
+            control.bind_preview_camera(binding);
+        }
+        if let Some(engine) = self.engine() {
+            engine.start_call_on(spec, concurrent, start_camera, control);
+            return handle;
+        }
         let (ready, starts) = (self.engine.subscribe(), self.starts.clone());
         crate::runtime::handle().spawn(async move {
-            queue_outgoing(ready, &starts, READY_WAIT, spec, kind, control).await
+            queue_outgoing(
+                ready,
+                &starts,
+                READY_WAIT,
+                spec,
+                concurrent,
+                start_camera,
+                control,
+            )
+            .await
         });
         handle
     }
@@ -181,24 +218,15 @@ impl CallLauncher {
     }
 
     pub fn start_call(&self, spec: CallSpec) -> CallHandle {
-        match self.engine() {
-            Some(engine) => engine.start_call(spec),
-            None => self.start_when_ready(spec, OutgoingKind::Audio),
-        }
+        self.start_when_ready(spec, false, CameraStart::Off)
     }
 
     pub fn start_video_call(&self, spec: CallSpec) -> CallHandle {
-        match self.engine() {
-            Some(engine) => engine.start_video_call(spec),
-            None => self.start_when_ready(spec, OutgoingKind::Video),
-        }
+        self.start_when_ready(spec, false, CameraStart::Saved)
     }
 
     pub fn start_consult(&self, spec: CallSpec) -> CallHandle {
-        match self.engine() {
-            Some(engine) => engine.start_consult(spec),
-            None => self.start_when_ready(spec, OutgoingKind::Consult),
-        }
+        self.start_when_ready(spec, true, CameraStart::Off)
     }
 
     pub async fn accept_ring(&self, ring_id: u64, mode: AcceptMode) -> Option<CallHandle> {
@@ -429,11 +457,6 @@ impl CallLauncher {
             .await
             .map_err(|error| error.to_string())
     }
-
-    pub async fn live_meeting(&self, thread_id: &str) -> Option<LiveMeeting> {
-        let session = self.engine()?.session();
-        fetch_live_meeting(&session, thread_id).await.ok().flatten()
-    }
 }
 
 fn start_refused(error: &calling::Error) -> Option<Refused> {
@@ -453,13 +476,15 @@ fn start_refused(error: &calling::Error) -> Option<Refused> {
     })
 }
 
+/// Retries until the engine starts. `None` when Microsoft refuses the account as a personal one:
+/// that refusal is permanent, so retrying would only spin.
 async fn start_with_retry<T, E, F, S>(
     mut start: S,
     starts: &Starts,
     refused: impl Fn(&E) -> Option<Refused>,
     steps: &[Duration],
     steady: Duration,
-) -> T
+) -> Option<T>
 where
     T: Send + 'static,
     E: std::fmt::Display + Send + 'static,
@@ -471,14 +496,14 @@ where
     loop {
         starts.begin();
         let (failure, refusal) = match tokio::spawn(start()).await {
-            Ok(Ok(started)) => return started,
+            Ok(Ok(started)) => return Some(started),
             Ok(Err(error)) => (error.to_string(), refused(&error)),
             Err(join_error) => (format!("start task panicked: {join_error}"), None),
         };
         starts.failed(refusal);
         if session::is_consumer_token_refused(&failure) {
             crate::diagnostics::record("calls: engine not started: personal account");
-            std::future::pending::<()>().await;
+            return None;
         }
         let delay = steps.get(failures).copied().unwrap_or(steady);
         failures += 1;
@@ -537,13 +562,6 @@ async fn start_engine(
     Ok((engine, events))
 }
 
-#[derive(Clone, Copy)]
-enum OutgoingKind {
-    Audio,
-    Video,
-    Consult,
-}
-
 /// Asks for a new start right away and goes by that one: an earlier refusal may be out of date,
 /// for example just after a sign-in.
 async fn wait_until_ready<T: Clone>(
@@ -579,7 +597,8 @@ async fn queue_outgoing(
     starts: &Starts,
     timeout: Duration,
     spec: CallSpec,
-    kind: OutgoingKind,
+    concurrent: bool,
+    start_camera: bool,
     mut control: CallControl,
 ) {
     let ended = |reason| CallUpdate::State(CallState::Ended { reason });
@@ -590,11 +609,6 @@ async fn queue_outgoing(
         Err(_) => control.send(ended(EndReason::Cancelled)),
         Ok(Err(reason)) => control.send(ended(EndReason::Failed(reason.text()))),
         Ok(Ok(engine)) => {
-            let (concurrent, start_camera) = match kind {
-                OutgoingKind::Audio => (false, false),
-                OutgoingKind::Video => (false, true),
-                OutgoingKind::Consult => (true, false),
-            };
             engine.start_call_on(spec, concurrent, start_camera, control);
         }
     }
@@ -632,8 +646,78 @@ mod tests {
             &[Duration::ZERO],
             Duration::ZERO,
         ));
-        assert_eq!(started, 2);
+        assert_eq!(started, Some(2));
         assert_eq!(attempts.load(Ordering::SeqCst), 3);
+    }
+
+    #[tokio::test]
+    async fn a_personal_account_refusal_stops_the_retries() {
+        let attempts = Arc::new(AtomicU32::new(0));
+        let counter = attempts.clone();
+        let started = start_with_retry(
+            move || {
+                counter.fetch_add(1, Ordering::SeqCst);
+                async {
+                    Err::<u32, _>(
+                        "no fresh token (token refresh failed in teams: invalid_request: \
+                         AADSTS9002332: Application is configured for use by Azure Active \
+                         Directory users only. Please do not use the /consumers endpoint)",
+                    )
+                }
+            },
+            &Starts::default(),
+            |_| None,
+            &[Duration::ZERO],
+            Duration::ZERO,
+        )
+        .await;
+        assert_eq!(started, None);
+        assert_eq!(attempts.load(Ordering::SeqCst), 1);
+    }
+
+    /// A browser whose Teams page refuses the account as a personal one.
+    struct PersonalAccount;
+
+    impl Transport for PersonalAccount {
+        fn check(&self) -> session::BoxFuture<'_, session::Result<()>> {
+            Box::pin(async {
+                Err(session::Error::LoginRequired(
+                    "AADSTS9002332: Please do not use the /consumers endpoint".into(),
+                ))
+            })
+        }
+
+        fn open(
+            &self,
+            _: session::App,
+            _: bool,
+        ) -> session::BoxFuture<'_, session::Result<Option<session::OpenedTab>>> {
+            Box::pin(async { Ok(None) })
+        }
+
+        fn wake(&self, _: session::App) -> session::BoxFuture<'_, session::Result<()>> {
+            Box::pin(async { Ok(()) })
+        }
+
+        fn diagnose(
+            &self,
+            _: &'static [session::App],
+        ) -> session::BoxFuture<'_, session::Result<session::Diagnosis>> {
+            Box::pin(async { Ok(session::Diagnosis::default()) })
+        }
+    }
+
+    #[tokio::test]
+    async fn the_launcher_hands_a_personal_account_refusal_on() {
+        let (refused, heard) = tokio::sync::oneshot::channel();
+        let launcher = CallLauncher::start(Arc::new(PersonalAccount), false, |_| {}, async move {
+            let _ = refused.send(());
+        });
+        tokio::time::timeout(Duration::from_secs(5), heard)
+            .await
+            .expect("the refusal reaches the backend")
+            .unwrap();
+        assert!(launcher.engine().is_none());
     }
 
     #[tokio::test]
@@ -678,7 +762,8 @@ mod tests {
             &Starts::default(),
             Duration::from_millis(20),
             CallSpec::Echo,
-            OutgoingKind::Audio,
+            false,
+            false,
             control,
         )
         .await;
@@ -700,7 +785,8 @@ mod tests {
             &Starts::default(),
             Duration::from_secs(30),
             CallSpec::Echo,
-            OutgoingKind::Video,
+            false,
+            true,
             control,
         )
         .await;
@@ -759,7 +845,7 @@ mod tests {
                 START_RETRY_STEADY,
             )
             .await;
-            engine.send_replace(Some(started));
+            engine.send_replace(started);
             engine.closed().await;
         });
         tokio::time::sleep(pause).await;

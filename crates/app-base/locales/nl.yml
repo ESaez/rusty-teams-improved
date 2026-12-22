@@ -59,6 +59,7 @@ settings:
     preview_truncated: De eerste 256 KB worden getoond
     preview_binary: Dit bestand is geen platte tekst en kan hier niet worden bekeken.
     preview_error: Dit bestand kon niet worden gelezen.
+    open_folder_failed: Deze map kon niet worden geopend.
     version: Versie
     platform: Platform
     locale: Taal en tijdzone
@@ -269,6 +270,11 @@ settings:
       detail: Kalenderweken, maanden en datumkiezers beginnen op deze dag
       auto: "Automatisch (%{day})"
   chats:
+    customize_view: "Weergave aanpassen"
+    viewing_chats_channels: "Chats en kanalen weergeven"
+    viewing_chats_channels_detail: "Kies hoe chats, teams en kanalen worden weergegeven in de zijbalk."
+    combined: "Gecombineerd"
+    separate: "Gescheiden"
     density: Berichtdichtheid
     read_receipts: Leesbevestigingen
     message_actions: Berichtacties tonen bij rechtsklikken
@@ -335,6 +341,7 @@ quit:
   always_ask: Altijd vragen voordat je afsluit
   hang_up_and_quit: Ophangen en afsluiten
 tray:
+  back_to_meeting: Terug naar vergadering
   open: Openen
   quit: Afsluiten
   do_not_disturb: Niet storen
@@ -501,7 +508,7 @@ calls:
     camera_on_first: Zet eerst je camera aan
     noise_suppression: Ruisonderdrukking
     music_mode: Muziekmodus
-    push_to_talk: "Niet gedempt: laat Ctrl+Spatie los om te dempen"
+    push_to_talk: "Niet gedempt: laat %{keys} los om te dempen"
     hand_raised: Hand opgestoken
     hand_position: "Hand %{position}"
     reconnecting: Opnieuw verbinden...
@@ -722,6 +729,7 @@ shell:
   show_apps: Apps weergeven
 status_menu:
   guest_org: "%{name} (Gast)"
+  org_live_blocked: Geen meldingen van deze organisatie. Het netwerk van je organisatie blokkeert ze. Schakel over om nieuwe berichten te zien.
   view_account: Account bekijken
   sign_out: "Afmelden"
   switch_account: "Van account wisselen"
@@ -800,6 +808,8 @@ shortcuts:
   search: "Zoeken op actie of toetsen"
   empty: "Geen overeenkomende sneltoetsen"
   title: Sneltoetsen
+  key:
+    space: Spatie
   group:
     general: Algemeen
     navigation: Navigatie
@@ -835,6 +845,9 @@ regional:
     "no": Noorwegen
     pl: Polen
     se: Zweden
+    tw: Taiwan
     us: Verenigde Staten
 shared_tab:
   copy_links: "Koppelingen kopiëren (%{count})"
+attachments:
+  files_external: Bestanden kunnen niet worden verzonden in chats met mensen buiten je organisatie.

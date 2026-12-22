@@ -43,6 +43,8 @@ notice:
   personal_reaction_unavailable: "Kişisel Teams Free'de henüz kullanılamıyor: tepki gönderilmedi"
   personal_delete_unavailable: "Kişisel Teams Free'de henüz kullanılamıyor: ileti silinmedi"
   personal_reply_unavailable: "Kişisel Teams Free'de henüz kullanılamıyor: yalnızca düz sohbet iletileri gönderilebilir"
+  personal_library_download_unavailable: "Kişisel Teams Free'de henüz kullanılamıyor: dosya kitaplığı indirmeleri desteklenmiyor"
+  personal_link_download_unavailable: "Kişisel Teams Free'de henüz kullanılamıyor: bu dosya bağlantısı indirilemiyor"
 settings:
   search:
     no_results: Ayar bulunamadı
@@ -85,6 +87,7 @@ settings:
     preview_truncated: İlk 256 KB gösteriliyor
     preview_binary: Bu dosya düz metin değil, burada önizlenemez.
     preview_error: Bu dosya okunamadı.
+    open_folder_failed: Bu klasör açılamadı.
     version: Sürüm
     platform: Platform
     locale: Dil ve saat dilimi
@@ -301,12 +304,19 @@ settings:
   appearance:
     color_scheme: Renk şeması
     color_scheme_detail: Rusty Teams için kullanılacak renkler
+    color_scheme_detail_custom: "Rusty Teams için kullanılacak renkler. Kendi şemalarınızı %{path} içine .toml dosyaları olarak ekleyin"
     theme: Tema
     theme_detail: Teams için kullanılacak tema
+    theme_detail_locked_light: Bu renk şeması her zaman açıktır. Yüksek karşıtlık yine geçerlidir
+    theme_detail_locked_dark: Bu renk şeması her zaman koyudur. Yüksek karşıtlık yine geçerlidir
     theme_follow_os: İşletim sistemi temasını izle
     theme_light: Açık
     theme_dark: Koyu
     theme_high_contrast: Yüksek karşıtlık
+    font: Yazı tipi
+    font_detail: Rusty Teams yazı tipi
+    font_teams: Teams yazı tipi
+    font_system: Sistem yazı tipi
     language:
       title: Dil
       detail: Rusty Teams ve denetimler için dil
@@ -326,6 +336,11 @@ settings:
       detail: Takvim haftaları, aylar ve tarih seçiciler bu günle başlar
       auto: Otomatik (%{day})
   chats:
+    customize_view: "Görünümü özelleştir"
+    viewing_chats_channels: "Sohbetleri ve kanalları görüntüleme"
+    viewing_chats_channels_detail: "Sohbetlerin, ekiplerin ve kanalların kenar çubuğunda nasıl görüneceğini seçin."
+    combined: "Birleşik"
+    separate: "Ayrı"
     channel_newest_first: Önce en yeni etkinlik
     channel_oldest_first: Önce en eski
     channel_posts: Kanal gönderileri
@@ -489,6 +504,7 @@ quit:
   always_ask: Çıkmadan önce her zaman sor
   hang_up_and_quit: Aramayı bitir ve çık
 tray:
+  back_to_meeting: Toplantıya geri dön
   open: Aç
   quit: Çık
   do_not_disturb: Rahatsız etmeyin
@@ -697,7 +713,7 @@ calls:
     noise_suppression: Gürültü engelleme
     music_mode: Müzik modu
     mic_level: Mikrofon düzeyi
-    push_to_talk: Ses açık - sesi kapatmak için Ctrl+Space'i bırakın
+    push_to_talk: "Ses açık - sesi kapatmak için %{keys} tuşunu bırakın"
     hand_raised: El kaldırıldı
     hand_position: El %{position}
     reconnecting: Yeniden bağlanılıyor...
@@ -776,6 +792,8 @@ calls:
     err_other_outlook_rsvp: Salt okunur Outlook takvimleri yanıt veremez
     err_cancelled: İstek iptal edildi.
     partial_create: "Toplantı bağlantısı hazır, ancak %{calendars} takvimine yazılamadı: %{url}"
+    caldav_save_only: "Toplantı kaydedildi, ancak bu CalDAV takvimi davet gönderemiyor: %{url}"
+    invites_unsent: "Toplantı kaydedildi, ancak davetler gönderilmedi: %{url}"
     repeat_never: Yinelenmez
     repeat_daily: Her gün
     repeat_weekdays: Hafta içi her gün
@@ -850,6 +868,7 @@ calls:
     someone: Biri
     is_sharing: "%{name} paylaşıyor"
     is_sharing_whiteboard: "%{name} bir beyaz tahta paylaşıyor"
+    is_sharing_document: "%{name} bir belge paylaşıyor"
     ringing: Çalıyor
     calling: Aranıyor...
     left: Ayrıldı
@@ -1186,6 +1205,7 @@ agents:
     command: Komut
     command_empty: Komut boş
     command_hint: Komutta {prompt} yoksa istem stdin'e gider.
+    answer_without_tool_limit: "\"Answer this\" ile bu ajan tüm araçlarınızı ve MCP sunucularınızı sormadan kullanabilir. Başka birinin mesajı onu buna yöneltmeye çalışabilir."
     distro_name: Dağıtım adı
     extra_args: Ek argümanlar
     extra_args_hint: Agent komutundan sonra eklenir.
@@ -1291,9 +1311,15 @@ status:
   clear_after: Durum iletisini şu süreden sonra temizle
   show_when_messaged: Kişiler bana ileti gönderdiğinde göster
   clear_message: İletiyi temizle
+downloads:
+  title: "İndirilenler"
+  empty: "Sohbetlerden ve kanallardan indirdiğiniz dosyalar burada görünür."
+  show_in_folder: "Klasörde göster"
+  failed: "Kaydetme başarısız: %{reason}"
 status_menu:
   guest_org: "%{name} (Konuk)"
   org_sign_in: "Bu kuruluşla ilgili bir sorun oluştu. Ayrıntılar için bu kuruluşa geçin."
+  org_live_blocked: Bu kuruluştan bildirim yok. Kuruluşunuzun ağı bunları engelliyor. Yeni iletileri görmek için geçiş yapın.
   view_account: Hesabı görüntüle
   sign_out: Oturumu kapat
   switch_account: Hesap değiştir
@@ -1397,6 +1423,8 @@ shortcuts:
     shift: "Shift"
     up: "Yukarı Ok"
     down: "Aşağı Ok"
+    left: "Sol Ok"
+    right: "Sağ Ok"
     enter: "Enter"
     space: "Boşluk"
     page_up: "Page Up"
@@ -1452,6 +1480,10 @@ shortcuts:
     open_saved: Kaydedilenler'i aç
     open_the_lobby_list: Lobi listesini aç
     open_the_share_menu_or_stop_sharing: Paylaşım menüsünü aç veya paylaşımı durdur
+    pan_shared_content_up: "Paylaşılan içeriği yukarı kaydır"
+    pan_shared_content_down: "Paylaşılan içeriği aşağı kaydır"
+    pan_shared_content_left: "Paylaşılan içeriği sola kaydır"
+    pan_shared_content_right: "Paylaşılan içeriği sağa kaydır"
     paragraph: Paragraf
     paste_as_plain_text: Düz metin olarak yapıştır
     pop_out_selected_chat: Seçili sohbeti ayrı pencerede aç
@@ -1522,6 +1554,7 @@ regional:
     "no": Norveç
     pl: Polonya
     se: İsveç
+    tw: Tayvan
     us: Amerika Birleşik Devletleri
 text_viewer:
   too_large: Bu dosya önizlemek için çok büyük (%{size} üzerinde).
@@ -1636,6 +1669,8 @@ conversation:
     load_post_failed: "Gönderi yüklenemedi: %{error}"
     load_replies_failed: "Tüm yanıtlar yüklenemedi: %{error}"
     message_not_found: İleti bulunamadı
+    link_unreadable: Bu bağlantı bir Teams iletisi açmaz
+    link_other_org: "Bu ileti %{name} içinde. %{name} kuruluşuna geçin ve bağlantıyı yeniden açın"
     no_access: Bu sohbete erişim yok
     not_connected: bağlı değil
     posted_without_banner: "Gönderi yayımlandı ancak Teams başlık resmini kabul etmedi."
@@ -1670,6 +1705,9 @@ conversation:
   no_posts: Bu kanalda henüz gönderi yok
 proposal:
   send_and_allow: Gönder ve şu süre izin ver
+  pill_unreact: "%{emoji} tepkisini kaldır"
+  pill_delete: "bu mesajı sil"
+  pill_edit: "metni şununla değiştir"
   duration_minutes: "%{minutes} dk"
   duration_hours: "%{hours} sa"
   duration_hours_minutes: "%{hours} sa %{minutes} dk"
@@ -1693,6 +1731,8 @@ proposal:
   request_changes_placeholder: "%{agent} neyi değiştirmeli?"
   send_feedback: "Gönder: %{agent}"
   revision_waiting: "%{agent} metni yeniden yazana kadar bekleniyor: %{feedback}"
+  revision_unheard: "%{agent} bağlı değil: %{feedback}"
+  write_myself: "Kendim yazacağım"
 composer:
   emoji_gifs_stickers: Emoji, GIF'ler ve Çıkartmalar
   placeholder: Bir ileti yazın
@@ -1804,7 +1844,10 @@ composer:
     style_heading_2: Başlık 2
     style_heading_3: Başlık 3
   mention:
+    add_someone: "Sohbete birini ekle"
     channel: Kanal
+    everyone: "Sohbetteki herkese bildir"
+    suggestions: "Öneriler"
     tag: Etiket
     team: Ekip
   plus:
@@ -1892,6 +1935,8 @@ composer:
   upload:
     paste_failed: "%{name} yapıştırılamadı."
   table_edit:
+    select_row: "Satırı seç"
+    select_column: "Sütunu seç"
     insert_row_above: Üste satır ekle
     insert_row_below: Alta satır ekle
     insert_column_left: Sola sütun ekle
@@ -2329,6 +2374,7 @@ attachments:
   limit_one: İleti başına en fazla %{max} ek. 1 dosya eklenmedi.
   loading_image: Resim yükleniyor
   not_shared: Kuruluşunuz bu sohbetle paylaşıma izin vermiyor. Kişilerin erişim istemesi gerekebilir.
+  files_external: Kuruluşunuzun dışındaki kişilerle yapılan sohbetlerde dosya gönderilemez.
   read_failed: "%{name} okunamadı."
   reading: Okunuyor ...
   sent_as_file: "%{size}, dosya olarak gönderildi"
@@ -2337,6 +2383,9 @@ attachments:
   upload_failed: Karşıya yükleme başarısız oldu.
   uploading: Karşıya yükleniyor %{percent} %
 card:
+  image_unavailable: "Resim kullanılamıyor"
+  unknown_app: "Bilinmeyen uygulama"
+  via_app: "%{app} aracılığıyla"
   collapse: Daralt
   copy_code: Kodu kopyala
   expand_lines: Genişlet (%{hidden} satır daha)
@@ -2462,6 +2511,7 @@ message_row:
   send_now: Şimdi gönder
 new_chat:
   group_name_placeholder: Grup adı (isteğe bağlı)
+  invite_email: "%{email} adresini davet et"
   name: Ad
   new_group: Siz ve %{count} kişiyle yeni grup sohbeti
   no_messages: Henüz ileti yok. Merhaba deyin.
@@ -2649,6 +2699,9 @@ agent_api:
   could_not_create: "%{subject} oluşturulamadı: %{reason}"
   proposes_reply: "%{agent} bir yanıt öneriyor"
   proposes_reaction: "%{agent} bir tepki öneriyor"
+  proposes_edit: "%{agent} düzenleme öneriyor"
+  proposes_delete: "%{agent} bir mesajı silmeyi öneriyor"
+  proposes_unreact: "%{agent} bir tepkiyi kaldırmayı öneriyor"
   headline_in: "%{chat} içinde %{title}"
   reaction_to: "%{glyph} şuna: %{excerpt}"
   not_in_contacts: "%{name} (kişilerinizde değil)"

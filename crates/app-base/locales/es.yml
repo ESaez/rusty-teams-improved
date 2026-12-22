@@ -59,6 +59,7 @@ settings:
     preview_truncated: Se muestran los primeros 256 KB
     preview_binary: Este archivo no es texto sin formato y no se puede previsualizar aquí.
     preview_error: No se ha podido leer este archivo.
+    open_folder_failed: No se ha podido abrir esta carpeta.
     version: Versión
     platform: Plataforma
     locale: Idioma y zona horaria
@@ -269,6 +270,11 @@ settings:
       detail: Las semanas, los meses y los selectores de fecha del calendario empiezan este día
       auto: "Automático (%{day})"
   chats:
+    customize_view: "Personalizar vista"
+    viewing_chats_channels: "Visualización de chats y canales"
+    viewing_chats_channels_detail: "Elige cómo se muestran los chats, equipos y canales en la barra lateral."
+    combined: "Combinada"
+    separate: "Separada"
     density: Densidad de los mensajes
     read_receipts: Confirmaciones de lectura
     message_actions: Mostrar acciones del mensaje con el clic derecho
@@ -335,6 +341,7 @@ quit:
   always_ask: Preguntar siempre antes de salir
   hang_up_and_quit: Colgar y salir
 tray:
+  back_to_meeting: Volver a la reunión
   open: Abrir
   quit: Salir
   do_not_disturb: No molestar
@@ -501,7 +508,7 @@ calls:
     camera_on_first: Enciende primero la cámara
     noise_suppression: Supresión de ruido
     music_mode: Modo música
-    push_to_talk: "Micrófono activo: suelta Ctrl+Espacio para silenciar"
+    push_to_talk: "Micrófono activo: suelta %{keys} para silenciar"
     hand_raised: Mano levantada
     hand_position: "Mano %{position}"
     reconnecting: Reconectando...
@@ -800,6 +807,8 @@ shortcuts:
   search: "Buscar por acción o teclas"
   empty: "No hay atajos que coincidan"
   title: Métodos abreviados de teclado
+  key:
+    space: Espacio
   group:
     general: General
     navigation: Navegación
@@ -835,6 +844,9 @@ regional:
     "no": Noruega
     pl: Polonia
     se: Suecia
+    tw: Taiwán
     us: Estados Unidos
 shared_tab:
   copy_links: "Copiar vínculos (%{count})"
+attachments:
+  files_external: No se pueden enviar archivos en chats con personas de fuera de tu organización.
