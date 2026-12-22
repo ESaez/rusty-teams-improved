@@ -202,6 +202,8 @@ settings:
     show_in_tray_detail: "Na barra de menus do macOS ou na bandeja do sistema. Sem isso, fechar a janela encerra o app"
     close_to_tray: "Ao fechar, manter o aplicativo em execução"
     close_to_tray_detail: O X da barra de título oculta a janela na bandeja
+    side_notch: "Mostrar novos chats na borda da tela"
+    side_notch_detail: "Pessoas que enviaram novas mensagens para você, na borda direita da tela. Clique em uma para responder."
     confirm_quit_in_call: Perguntar antes de sair durante uma chamada
     confirm_quit_in_call_detail: Pergunta antes que Encerrar ou fechar a janela encerre uma chamada em andamento
     confirm_quit_in_call_detail_macos: "Pergunta antes que ⌘Q, Encerrar na barra de menus ou fechar a janela encerre uma chamada em andamento"
@@ -359,6 +361,7 @@ tray:
   notifications: Notificações
   mute_sound: Silenciar som
 notify:
+  side_notch_title: "Novas mensagens de chat"
   mark_read: Marcar como lida
   reply: Responder
   decline: Recusar

@@ -319,6 +319,8 @@ pub struct ConversationView {
     pinned: bool,
     pinned_thread: Option<String>,
     popped_out: bool,
+    /// Shown in the side notch's popover: the header ends with a close button.
+    closable: bool,
     // call window and pop-out each show the image viewer in there own window
     window_id: WindowId,
     scroller: Entity<MessageScrollerState>,
@@ -919,6 +921,18 @@ impl ConversationView {
         view
     }
 
+    /// A popped-out chat in the side notch's popover, closed from its header.
+    pub fn in_popover(
+        app: Entity<AppState>,
+        selection: Selection,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let mut view = Self::popped_out(app, selection, window, cx);
+        view.closable = true;
+        view
+    }
+
     fn build(
         app: Entity<AppState>,
         pinned: Option<Selection>,
@@ -990,6 +1004,7 @@ impl ConversationView {
             pinned: pinned.is_some(),
             pinned_thread,
             popped_out: false,
+            closable: false,
             window_id: window.window_handle().window_id(),
             scroller,
             composer,
@@ -1082,6 +1097,12 @@ impl ConversationView {
             view.open(selection, window, cx);
         }
         view
+    }
+
+    /// Writes the composer's draft now instead of after the typing pause.
+    pub fn save_draft_now(&self, cx: &mut App) {
+        self.composer
+            .update(cx, |composer, cx| composer.save_draft_now(cx));
     }
 
     #[cfg_attr(not(windows), allow(dead_code))]

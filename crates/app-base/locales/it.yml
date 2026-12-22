@@ -236,6 +236,8 @@ settings:
     show_in_tray_detail: "Nella barra dei menu di macOS o nell'area di notifica di sistema. Senza l'icona, chiudere la finestra chiude l'app"
     close_to_tray: "Alla chiusura, mantieni l'applicazione in esecuzione"
     close_to_tray_detail: "La X della barra del titolo nasconde la finestra nell'area di notifica"
+    side_notch: "Mostra le nuove chat sul bordo dello schermo"
+    side_notch_detail: "Le persone che ti hanno inviato nuovi messaggi, sul bordo destro dello schermo. Fai clic su una per rispondere."
     confirm_quit_in_call: Chiedi prima di uscire durante una chiamata
     confirm_quit_in_call_detail: Chiede conferma prima che Esci o la chiusura della finestra terminino una chiamata in corso
     confirm_quit_in_call_detail_macos: "Chiede conferma prima che ⌘Q, Esci nella barra dei menu o la chiusura della finestra terminino una chiamata in corso"
@@ -509,6 +511,7 @@ tray:
   notifications: Notifiche
   mute_sound: Disattiva audio
 notify:
+  side_notch_title: "Nuovi messaggi in chat"
   mark_read: Segna come letto
   reply: Rispondi
   decline: Rifiuta

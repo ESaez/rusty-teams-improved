@@ -236,6 +236,8 @@ settings:
     show_in_tray_detail: "Dans la barre des menus de macOS ou dans la zone de notification. Sans l'icône, fermer la fenêtre quitte l'application"
     close_to_tray: "À la fermeture, laisser l'application en cours d'exécution"
     close_to_tray_detail: Le X de la barre de titre réduit la fenêtre dans la zone de notification
+    side_notch: "Afficher les nouvelles conversations au bord de l'écran"
+    side_notch_detail: "Les personnes qui vous ont envoyé de nouveaux messages, sur le bord droit de l'écran. Cliquez sur l'une d'elles pour répondre."
     confirm_quit_in_call: Demander avant de quitter pendant un appel
     confirm_quit_in_call_detail: Demande avant que Quitter ou la fermeture de la fenêtre ne mettent fin à un appel en cours
     confirm_quit_in_call_detail_macos: Demande avant que ⌘Q, Quitter dans la barre des menus ou la fermeture de la fenêtre ne mettent fin à un appel en cours
@@ -509,6 +511,7 @@ tray:
   notifications: Notifications
   mute_sound: Couper le son
 notify:
+  side_notch_title: "Nouveaux messages de conversation"
   mark_read: Marquer comme lu
   reply: Répondre
   decline: Refuser

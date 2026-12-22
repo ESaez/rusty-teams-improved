@@ -79,6 +79,8 @@ pub struct Settings {
     pub show_in_tray: bool,
     pub close_to_tray: bool,
     pub mute_in_calls: bool,
+    /// Own feature: the faces of chats with new messages at the screen edge.
+    pub side_notch: bool,
     pub sounds: SoundSettings,
 }
 
@@ -91,6 +93,7 @@ impl Default for Settings {
             show_in_tray: true,
             close_to_tray: true,
             mute_in_calls: false,
+            side_notch: false,
             sounds: SoundSettings::default(),
         }
     }

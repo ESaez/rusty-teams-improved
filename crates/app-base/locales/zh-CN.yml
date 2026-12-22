@@ -236,6 +236,8 @@ settings:
     show_in_tray_detail: "显示在 macOS 菜单栏或系统托盘中。不显示图标时，关闭窗口会退出应用"
     close_to_tray: "关闭窗口后让应用保持运行"
     close_to_tray_detail: 单击标题栏上的 X 时将窗口隐藏到托盘
+    side_notch: "在屏幕边缘显示新聊天"
+    side_notch_detail: "给你发来新消息的人会显示在屏幕右侧边缘。点击即可回复。"
     confirm_quit_in_call: 通话期间退出前先询问
     confirm_quit_in_call_detail: 如果退出应用或关闭窗口会结束当前通话，先询问我
     confirm_quit_in_call_detail_macos: "如果按 ⌘Q、在菜单栏中选择“退出”或关闭窗口会结束当前通话，先询问我"
@@ -509,6 +511,7 @@ tray:
   notifications: 通知
   mute_sound: 静音
 notify:
+  side_notch_title: "新的聊天消息"
   mark_read: 标记为已读
   reply: 回复
   decline: 拒绝

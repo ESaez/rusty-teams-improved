@@ -236,6 +236,8 @@ settings:
     show_in_tray_detail: macOS menü çubuğunda veya sistem tepsisinde. Kapalıyken pencereyi kapatmak uygulamadan çıkar
     close_to_tray: Kapatınca uygulamayı çalışır durumda tut
     close_to_tray_detail: Başlık çubuğundaki X pencereyi tepsiye gizler
+    side_notch: "Yeni sohbetleri ekranın kenarında göster"
+    side_notch_detail: "Size yeni ileti gönderen kişiler ekranın sağ kenarında görünür. Yanıtlamak için birine tıklayın."
     confirm_quit_in_call: Arama sırasında çıkmadan önce sor
     confirm_quit_in_call_detail: Çık veya pencereyi kapatma devam eden bir aramayı sonlandırmadan önce sorar
     confirm_quit_in_call_detail_macos: ⌘Q, menü çubuğundaki Çık veya pencereyi kapatma devam eden bir aramayı sonlandırmadan önce sorar
@@ -509,6 +511,7 @@ tray:
   notifications: Bildirimler
   mute_sound: Sesi kapat
 notify:
+  side_notch_title: "Yeni sohbet iletileri"
   mark_read: Okundu olarak işaretle
   reply: Yanıtla
   decline: Reddet

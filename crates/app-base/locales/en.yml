@@ -236,6 +236,8 @@ settings:
     show_in_tray_detail: "In the macOS menu bar or the system tray. Without it, closing the window quits the app"
     close_to_tray: "On close, keep the application running"
     close_to_tray_detail: The title bar X hides the window to the tray
+    side_notch: "Show new chats at the screen edge"
+    side_notch_detail: "People who sent you new messages, on the right edge of the screen. Click one to reply."
     confirm_quit_in_call: Ask before quitting during a call
     confirm_quit_in_call_detail: Asks before Quit or closing the window ends a running call
     confirm_quit_in_call_detail_macos: "Asks before ⌘Q, Quit in the menu bar or closing the window ends a running call"
@@ -509,6 +511,7 @@ tray:
   notifications: Notifications
   mute_sound: Mute sound
 notify:
+  side_notch_title: "New chat messages"
   mark_read: Mark as read
   reply: Reply
   decline: Decline

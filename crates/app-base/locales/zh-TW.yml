@@ -236,6 +236,8 @@ settings:
     show_in_tray_detail: "位於 macOS 選單列或系統匣。關閉此選項時，關閉視窗會結束應用程式"
     close_to_tray: "關閉時讓應用程式繼續執行"
     close_to_tray_detail: 標題列的 X 會將視窗隱藏到系統匣
+    side_notch: "在螢幕邊緣顯示新聊天"
+    side_notch_detail: "傳送新訊息給你的人會顯示在螢幕右側邊緣。按一下即可回覆。"
     confirm_quit_in_call: 通話期間結束前先詢問
     confirm_quit_in_call_detail: 當「結束」或關閉視窗將會掛斷進行中的通話時先確認
     confirm_quit_in_call_detail_macos: "當按下 ⌘Q、選單列的「結束」或關閉視窗將會掛斷進行中的通話時先確認"
@@ -509,6 +511,7 @@ tray:
   notifications: 通知
   mute_sound: 關閉通知音效
 notify:
+  side_notch_title: "新的聊天訊息"
   mark_read: 標示為已讀
   reply: 回覆
   decline: 拒絕

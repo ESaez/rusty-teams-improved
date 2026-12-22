@@ -236,6 +236,8 @@ settings:
     show_in_tray_detail: "macOS 메뉴 막대 또는 시스템 트레이에 표시합니다. 끄면 창을 닫을 때 앱이 종료됩니다"
     close_to_tray: "닫을 시 응용 프로그램을 계속 실행"
     close_to_tray_detail: "제목 표시줄의 X를 누르면 창이 트레이로 숨겨집니다"
+    side_notch: "화면 가장자리에 새 채팅 표시"
+    side_notch_detail: "새 메시지를 보낸 사람이 화면 오른쪽 가장자리에 표시됩니다. 클릭하면 답장할 수 있습니다."
     confirm_quit_in_call: "통화 중에 종료하기 전에 확인"
     confirm_quit_in_call_detail: "끝내기나 창 닫기로 진행 중인 통화가 끝나기 전에 확인합니다"
     confirm_quit_in_call_detail_macos: "⌘Q, 메뉴 막대의 종료 또는 창 닫기로 진행 중인 통화가 끝나기 전에 확인합니다"
@@ -509,6 +511,7 @@ tray:
   notifications: "알림"
   mute_sound: "소리 끄기"
 notify:
+  side_notch_title: "새 채팅 메시지"
   mark_read: "읽음으로 표시"
   reply: "회신"
   decline: "거절"

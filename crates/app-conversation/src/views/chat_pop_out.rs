@@ -5,7 +5,6 @@ use app_ui_kit::layout::ISLAND_GAP;
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
 
-use super::app_hooks::main_window;
 use super::conversation::{ConversationView, hosted_conversation};
 use super::image_viewer_host::ImageViewerHost;
 use crate::app_state::{AppState, Selection, selection_title};
@@ -138,6 +137,17 @@ pub fn pop_out_chat(app: &Entity<AppState>, chat_id: &str, cx: &mut App) {
     });
 }
 
+/// The chat's pop-out window, if it has one that is still open.
+pub fn pop_out_window(chat_id: &str, cx: &App) -> Option<AnyWindowHandle> {
+    let handle = cx
+        .try_global::<ChatPopOuts>()
+        .and_then(|pop_outs| pop_outs.windows.get(chat_id).copied())?;
+    cx.windows()
+        .iter()
+        .any(|window| window.window_id() == handle.window_id())
+        .then_some(handle)
+}
+
 pub fn return_to_main_window(
     app: &Entity<AppState>,
     chat_id: &str,
@@ -147,10 +157,7 @@ pub fn return_to_main_window(
     forget(window.window_handle(), cx);
     let selection = Selection::Chat(chat_id.to_owned());
     app.update(cx, |state, cx| state.select(selection, cx));
-    if let Some(main_window) = main_window(cx) {
-        main_window
-            .update(cx, |_, window, _| window.activate_window())
-            .ok();
-    }
+    // Opens the main window again when it was closed into the tray.
+    app_widgets::main_window::show(cx);
     window.remove_window();
 }

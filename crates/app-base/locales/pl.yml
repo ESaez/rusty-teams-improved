@@ -236,6 +236,8 @@ settings:
     show_in_tray_detail: "Na pasku menu macOS lub w zasobniku systemowym. Bez niej zamknięcie okna kończy aplikację"
     close_to_tray: "Po zamknięciu nie kończ działania aplikacji"
     close_to_tray_detail: Przycisk X na pasku tytułu chowa okno do zasobnika
+    side_notch: "Pokazuj nowe czaty przy krawędzi ekranu"
+    side_notch_detail: "Osoby, które wysłały Ci nowe wiadomości, przy prawej krawędzi ekranu. Kliknij jedną, aby odpowiedzieć."
     confirm_quit_in_call: Pytaj przed zakończeniem w trakcie połączenia
     confirm_quit_in_call_detail: Pyta, zanim Zakończ lub zamknięcie okna przerwie trwające połączenie
     confirm_quit_in_call_detail_macos: "Pyta, zanim ⌘Q, Zakończ na pasku menu lub zamknięcie okna przerwie trwające połączenie"
@@ -509,6 +511,7 @@ tray:
   notifications: Powiadomienia
   mute_sound: Wycisz dźwięk
 notify:
+  side_notch_title: "Nowe wiadomości na czacie"
   mark_read: Oznacz jako przeczytane
   reply: Odpowiedz
   decline: Odrzuć
